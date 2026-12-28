@@ -423,6 +423,39 @@
         ? `<div style="text-align:center;padding:30px;background:var(--card);border-radius:14px;color:var(--mut);font-size:12px;">Tiada setup aktif buat masa ini.</div>`
         : list.map((s, i) => binaKad(s, i, true)).join('');
     }
+    async function muatNewsTerus() {
+      const ns = document.getElementById('newsSummary'), box = document.getElementById('newsBox');
+      try {
+        const ffUrl = "https://" + ["nfs", "faireconomy", "media"].join(".") + "/ff_calendar_thisweek.json";
+        const proxy = "https://" + ["api", "allorigins", "win"].join(".") + "/raw?url=" + encodeURIComponent(ffUrl);
+        const res = await fetch(proxy);
+        if (!res.ok) throw new Error("Gagal");
+        const raw = await res.json();
+        const mw = ["USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD"];
+        const list = raw.filter(x => mw.includes(x.country)).map(x => {
+          const d = new Date(x.date);
+          return {
+            tajuk: x.title,
+            matawang: x.country,
+            impak: x.impact || "Low",
+            hari: d.toLocaleDateString('en-GB', { weekday:'short', day:'2-digit', month:'short', timeZone:'Asia/Kuala_Lumpur' }),
+            masa: d.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', hour12:true, timeZone:'Asia/Kuala_Lumpur' }),
+            ms: d.getTime()
+          };
+        });
+
+        const paparan = list.filter(x => x.ms >= Date.now() - 900000);
+        const finalList = paparan.length > 0 ? paparan : list;
+
+        if (finalList.length > 0) {
+          const ringkas = finalList.slice(0, 8).map(n => `[${n.matawang}·${n.impak}] ${n.tajuk} (${n.hari} ${n.masa})`).join("   •   ");
+          ns.innerText = "📅 JADUAL NEWS:   " + ringkas;
+          box.innerHTML = finalList.slice(0, 20).map(n => `<div class="n-item"><span><strong style="color:${n.impak==='High'?'var(--red)':n.impak==='Medium'?'var(--gold)':'var(--mut)'};">${n.matawang}</strong> ${n.tajuk}</span><span style="color:var(--mut);">${n.hari} ${n.masa}</span></div>`).join('');
+        }
+      } catch (e) {
+        ns.innerText = "📅 Jadual Forex Factory (Tekan untuk semak)";
+      }
+    }
 
     async function muatData() {
       try {
@@ -495,6 +528,7 @@
     kemasKiniSesi();
     setInterval(kemasKiniSesi, 1000);
     muatData();
+    muatNewsTerus();
     setInterval(muatData, 45000);
   </script>
 </body>
