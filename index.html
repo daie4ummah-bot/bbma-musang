@@ -106,7 +106,9 @@
   <div class="wrap">
     <!-- BAR NEWS & JADUAL -->
     <div id="newsBar" class="news-bar" onclick="togolNews()">
-      <span id="newsSummary">📅 Tiada news impak tinggi dalam 1 jam</span>
+      <div id="tickerWrap" style="flex:1;overflow:hidden;white-space:nowrap;margin-right:8px;">
+        <span id="newsSummary" style="display:inline-block;white-space:nowrap;">📅 Memuatkan jadual news...</span>
+      </div>
       <span style="color:var(--gold);font-weight:800;">Jadual ▸</span>
     </div>
     <div id="newsBox" class="news-box"></div>
@@ -530,6 +532,16 @@
     muatData();
     muatNewsTerus();
     setInterval(muatData, 45000);
+        let _pos = 300;
+    setInterval(() => {
+      const w = document.getElementById('tickerWrap'), el = document.getElementById('newsSummary');
+      if (!w || !el) return;
+      _pos -= 1.2;
+      if (_pos < -el.offsetWidth) _pos = w.offsetWidth;
+      el.style.transform = `translate3d(${_pos}px, 0, 0)`;
+      el.style.webkitTransform = `translate3d(${_pos}px, 0, 0)`;
+    }, 20);
+
   </script>
 </body>
 </html>
