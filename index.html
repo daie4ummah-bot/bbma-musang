@@ -9,13 +9,7 @@
   <meta name="theme-color" content="#0b0e11">
   <link rel="apple-touch-icon" href="icon.png">
   <title>BBMA Fibo Musang V6.2 Pro</title>
-      #tab-calc, #tab-bias { display:none !important; }
-    .calc-tab { position:fixed; right:0; top:50%; transform:translateY(-50%); background:#f7a600; color:#0b0e11; padding:12px 9px; border-radius:12px 0 0 12px; font-size:18px; box-shadow:-3px 4px 14px rgba(0,0,0,.5); z-index:90; }
-    .calc-ov { display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:110; }
-    .calc-ov.open { display:block; }
-    .calc-drw { position:fixed; top:0; right:-320px; width:290px; height:100%; background:#161a1e; border-left:1px solid #2b3139; padding:50px 16px 20px; z-index:120; transition:right .25s ease; overflow-y:auto; }
-    .calc-drw.open { right:0; }
-
+     
   <style>
     :root { --bg:#0b0e11; --card:#161a1e; --box:#1e2329; --bdr:#2b3139; --gold:#f7a600; --gdim:rgba(247,166,0,.14); --grn:#0ecb81; --grndim:rgba(14,203,129,.14); --red:#f6465d; --reddim:rgba(246,70,93,.14); --txt:#eaecef; --mut:#848e9c; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif; -webkit-tap-highlight-color:transparent; }
@@ -679,6 +673,60 @@
       document.getElementById('resUsd2').innerText = "-$" + usd.toFixed(2);
     }
   </script>
-
+  <style>
+    #tab-calc, #tab-bias { display:none !important; }
+    .calc-tab { position:fixed; right:0; top:50%; transform:translateY(-50%); background:#f7a600; color:#0b0e11; padding:12px 9px; border-radius:12px 0 0 12px; font-size:18px; box-shadow:-3px 4px 14px rgba(0,0,0,.5); z-index:90; }
+    .calc-ov { display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:110; }
+    .calc-ov.open { display:block; }
+    .calc-drw { position:fixed; top:0; right:-320px; width:290px; height:100%; background:#161a1e; border-left:1px solid #2b3139; padding:50px 16px 20px; z-index:120; transition:right .25s ease; overflow-y:auto; }
+    .calc-drw.open { right:0; }
+  </style>
+  <div class="calc-tab" onclick="togolCalc(true)">🧮</div>
+  <div id="calcOverlay" class="calc-ov" onclick="togolCalc(false)"></div>
+  <div id="calcDrawer" class="calc-drw">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #2b3139;">
+      <span style="font-size:13px;font-weight:800;color:#f7a600;">🧮 KALKULATOR LOT</span>
+      <button onclick="togolCalc(false)" style="background:#1e2329;border:1px solid #2b3139;color:#fff;padding:4px 9px;border-radius:7px;font-size:12px;">✕</button>
+    </div>
+    <label style="font-size:11px;color:#848e9c;">Instrumen</label>
+    <select id="cType2" class="inp" onchange="kiraLot2()">
+      <option value="10">Forex Standard ($10 / pip)</option>
+      <option value="1">Gold / XAUUSD ($1 / 10 cents)</option>
+      <option value="0.01">Crypto / BTCUSD ($0.01 / $1 gerak)</option>
+    </select>
+    <label style="font-size:11px;color:#848e9c;">Modal Akaun (USD)</label>
+    <input type="number" id="cModal2" class="inp" value="740" oninput="kiraLot2()">
+    <label style="font-size:11px;color:#848e9c;">Risiko Per Entry (%)</label>
+    <input type="number" step="0.5" id="cRisk2" class="inp" value="2.0" oninput="kiraLot2()">
+    <label style="font-size:11px;color:#848e9c;">Jarak Hard SL (Pips)</label>
+    <input type="number" id="cPips2" class="inp" value="25" oninput="kiraLot2()">
+    <div style="background:#1e2329;border:1px solid rgba(247,166,0,.35);border-radius:12px;padding:12px;margin-top:6px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:10px;color:#848e9c;">LOT DICADANGKAN</span>
+        <span id="resLot2" style="font-size:18px;font-weight:800;color:#f7a600;">0.06 Lot</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <span style="font-size:10px;color:#848e9c;">RISIKO MAX</span>
+        <span id="resUsd2" style="font-size:14px;font-weight:800;color:#f6465d;">-$14.80</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    function togolCalc(buka) {
+      document.getElementById('calcOverlay').classList.toggle('open', buka);
+      document.getElementById('calcDrawer').classList.toggle('open', buka);
+      if (buka) kiraLot2();
+    }
+    function kiraLot2() {
+      const pv = parseFloat(document.getElementById('cType2').value) || 10;
+      const md = parseFloat(document.getElementById('cModal2').value) || 740;
+      const rk = parseFloat(document.getElementById('cRisk2').value) || 2.0;
+      const pp = parseFloat(document.getElementById('cPips2').value) || 25;
+      const usd = md * (rk / 100);
+      const lot = Math.max(0.01, usd / (pp * pv));
+      document.getElementById('resLot2').innerText = lot.toFixed(2) + " Lot";
+      document.getElementById('resUsd2').innerText = "-$" + usd.toFixed(2);
+    }
+  </script>
 </body>
 </html>
