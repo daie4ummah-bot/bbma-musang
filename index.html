@@ -238,17 +238,60 @@
       </div>
     </div>
 
-    <!-- TAB 7: JOURNAL -->
+    <!-- TAB 7: JOURNAL TRADE -->
     <div id="tab-journal" class="pane">
-      <div class="sec"><span>JURNAL TRADE HARIAN</span></div>
+      <div class="sec"><span>REKOD JURNAL TRADE</span></div>
       <div class="card">
-        <input type="text" id="jPair" class="inp" placeholder="Pair & Arah (cth: XAUUSD BUY)">
-        <input type="text" id="jNote" class="inp" placeholder="Catatan Setup / Hasil (cth: +$25 TP1 Hit)">
-        <button class="btn-sv" onclick="tambahJurnal()">+ SIMPAN CATATAN</button>
+        <div class="grid" style="margin-bottom:4px;">
+          <div>
+            <label style="font-size:10px;color:var(--mut);">Pair</label>
+            <select id="jPair" class="inp" style="margin:4px 0 8px;">
+              <option value="XAUUSD">XAUUSD (GOLD)</option>
+              <option value="BTCUSD">BTCUSD</option>
+              <option value="EURUSD">EURUSD</option>
+              <option value="GBPUSD">GBPUSD</option>
+              <option value="USDJPY">USDJPY</option>
+              <option value="GBPJPY">GBPJPY</option>
+              <option value="AUDJPY">AUDJPY</option>
+              <option value="EURJPY">EURJPY</option>
+              <option value="AUDUSD">AUDUSD</option>
+              <option value="USDCAD">USDCAD</option>
+              <option value="US30">US30</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:10px;color:var(--mut);">Arah</label>
+            <select id="jDir" class="inp" style="margin:4px 0 8px;">
+              <option value="BUY">BUY</option>
+              <option value="SELL">SELL</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-bottom:4px;">
+          <div>
+            <label style="font-size:10px;color:var(--mut);">Hasil</label>
+            <select id="jRes" class="inp" style="margin:4px 0 8px;">
+              <option value="WIN">WIN (+)</option>
+              <option value="LOSS">LOSS (-)</option>
+              <option value="BE+">BE+ (0)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:10px;color:var(--mut);">Jumlah (USD)</label>
+            <input type="number" step="0.01" id="jUsd" class="inp" style="margin:4px 0 8px;" placeholder="cth: 25.00">
+          </div>
+        </div>
+
+        <label style="font-size:10px;color:var(--mut);">Catatan Setup BBMA</label>
+        <textarea id="jNote" class="inp" rows="2" style="margin:4px 0 12px;resize:none;line-height:1.4;" placeholder="cth: Reentry H1 + CSM (Low Risk)"></textarea>
+        <button class="btn-sv" onclick="tambahJurnal()">+ SIMPAN REKOD</button>
       </div>
+
+      <div class="sec"><span>SENARAI REKOD</span></div>
       <div id="journalList"></div>
     </div>
-  </div>
+
 
   <!-- 7 TAB NAVIGASI BAWAH -->
   <div class="nav">
@@ -513,20 +556,60 @@
       muatData();
     }
 
-    function tambahJurnal() {
-      const p = document.getElementById('jPair').value.trim(), n = document.getElementById('jNote').value.trim();
-      if (!p || !n) return;
-      const arr = JSON.parse(localStorage.getItem('bbma_journal') || '[]');
-      arr.unshift({ time: new Date().toLocaleString('ms-MY'), pair: p, note: n });
-      localStorage.setItem('bbma_journal', JSON.stringify(arr));
-      document.getElementById('jPair').value = ''; document.getElementById('jNote').value = '';
-      lukisJurnal(); toast("Catatan disimpan!");
+        function tambahJurnal() {
+      const pair = document.getElementById('jPair').value;
+      const dir = document.getElementById('jDir').value;
+      const res = document.getElementById('jRes').value;
+      const rawUsd = Math.abs(parseFloat(document.getElementById('jUsd').value) || 0);
+      const usd = res === 'LOSS' ? -rawUsd : (res === 'BE+' ? 0 : rawUsd);
+      const note = document.getElementById('jNote').value.trim() || "Setup BBMA Fibo Musang";
+
+      const arr = JSON.parse(localStorage.getItem('bbma_journal_v2') || '[]');
+      arr.unshift({
+        id: Date.now(),
+        time: new Date().toLocaleString('ms-MY', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }),
+        pair: pair,
+        dir: dir,
+        res: res,
+        usd: usd,
+        note: note
+      });
+      localStorage.setItem('bbma_journal_v2', JSON.stringify(arr));
+      document.getElementById('jUsd').value = '';
+      document.getElementById('jNote').value = '';
+      lukisJurnal();
+      toast("Rekod disimpan!");
+    }
+
+    function padamJurnal(id) {
+      if (!confirm("Padam rekod ini?")) return;
+      const arr = JSON.parse(localStorage.getItem('bbma_journal_v2') || '[]').filter(x => x.id !== id);
+      localStorage.setItem('bbma_journal_v2', JSON.stringify(arr));
+      lukisJurnal();
+      toast("Rekod dipadam");
     }
 
     function lukisJurnal() {
-      const arr = JSON.parse(localStorage.getItem('bbma_journal') || '[]');
-      document.getElementById('journalList').innerHTML = arr.map(j => `<div class="log"><div style="display:flex;justify-content:space-between;color:var(--gold);font-weight:700;font-size:11px;"><span>${j.pair}</span><span>${j.time}</span></div><div style="color:var(--txt);margin-top:3px;">${j.note}</div></div>`).join('');
+      const arr = JSON.parse(localStorage.getItem('bbma_journal_v2') || '[]');
+      document.getElementById('journalList').innerHTML = arr.length === 0
+        ? `<div style="text-align:center;padding:20px;color:var(--mut);font-size:12px;">Belum ada rekod jurnal lagi.</div>`
+        : arr.map(j => {
+            const col = j.res === 'WIN' ? 'var(--grn)' : (j.res === 'LOSS' ? 'var(--red)' : 'var(--gold)');
+            const usdTxt = (j.usd >= 0 ? "+$" : "-$") + Math.abs(j.usd).toFixed(2);
+            return `<div class="card" style="padding:12px;margin-bottom:9px;border-left:3px solid ${col};">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <div><strong style="color:#fff;font-size:14px;">${j.pair}</strong> <span class="tag ${j.dir==='BUY'?'t-buy':'t-sell'}">${j.dir}</span></div>
+                <div style="font-weight:800;font-size:13px;color:${col};">${j.res} (${usdTxt})</div>
+              </div>
+              <div style="font-size:12px;color:var(--txt);white-space:pre-wrap;margin-bottom:6px;">${j.note}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--mut);">
+                <span>🕒 ${j.time}</span>
+                <span onclick="padamJurnal(${j.id})" style="color:var(--red);font-weight:700;padding:2px 6px;">Padam</span>
+              </div>
+            </div>`;
+          }).join('');
     }
+
 
     kemasKiniSesi();
     setInterval(kemasKiniSesi, 1000);
