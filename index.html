@@ -118,22 +118,22 @@
     <!-- BAR GRAF LIVE BBMA -->
     <div class="lc-bar">
       <div class="lc-row">
-        <select id="lcPair" class="lc-sel" onchange="kemasKiniGraf()">
-          <option value="BTC-USD">BTCUSD</option>
-          <option value="GC=F">XAUUSD</option>
-          <option value="EURUSD=X">EURUSD</option>
-          <option value="GBPUSD=X">GBPUSD</option>
-          <option value="USDJPY=X">USDJPY</option>
-          <option value="GBPJPY=X">GBPJPY</option>
-          <option value="EURJPY=X">EURJPY</option>
-          <option value="AUDUSD=X">AUDUSD</option>
-          <option value="USDCAD=X">USDCAD</option>
-          <option value="USDCHF=X">USDCHF</option>
-          <option value="NZDUSD=X">NZDUSD</option>
-          <option value="EURGBP=X">EURGBP</option>
-          <option value="AUDJPY=X">AUDJPY</option>
-          <option value="EURAUD=X">EURAUD</option>
-          <option value="GBPAUD=X">GBPAUD</option>
+                <select id="lcPair" class="lc-sel" onchange="kemasKiniGraf()">
+          <option value="BINANCE:BTCUSDT">BTCUSD</option>
+          <option value="OANDA:XAUUSD">XAUUSD (GOLD)</option>
+          <option value="OANDA:EURUSD">EURUSD</option>
+          <option value="OANDA:GBPUSD">GBPUSD</option>
+          <option value="OANDA:USDJPY">USDJPY</option>
+          <option value="OANDA:GBPJPY">GBPJPY</option>
+          <option value="OANDA:EURJPY">EURJPY</option>
+          <option value="OANDA:AUDUSD">AUDUSD</option>
+          <option value="OANDA:USDCAD">USDCAD</option>
+          <option value="OANDA:USDCHF">USDCHF</option>
+          <option value="OANDA:NZDUSD">NZDUSD</option>
+          <option value="OANDA:EURGBP">EURGBP</option>
+          <option value="OANDA:AUDJPY">AUDJPY</option>
+          <option value="OANDA:EURAUD">EURAUD</option>
+          <option value="OANDA:GBPAUD">GBPAUD</option>
         </select>
         <select id="lcTf" class="lc-sel" style="max-width:72px;" onchange="kemasKiniGraf()">
           <option value="15">M15</option>
@@ -386,64 +386,79 @@
       document.getElementById('resLot').innerText = lot.toFixed(2) + " Lot";
       document.getElementById('resUsd').innerText = "-$" + usd.toFixed(2);
     }
-    function lukisGraf(boxId, candles) {
+        function padanSimbolTV(pair) {
+      const p = String(pair || "").toUpperCase();
+      if (p.indexOf(":") !== -1) return p;
+      if (p.indexOf("BTC") !== -1) return "BINANCE:BTCUSDT";
+      if (p.indexOf("XAU") !== -1) return "OANDA:XAUUSD";
+      if (p.indexOf("US30") !== -1) return "FOREXCOM:US30";
+      return "OANDA:" + p.replace(/[^A-Z]/g, "");
+    }
+
+    function paparWidgetTV(boxId, symbol, interval) {
       const box = document.getElementById(boxId);
-      if (!candles || candles.length === 0) {
-        box.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--mut);font-size:12px;">Tiada data candle.</div>`;
-        return;
-      }
-      box.innerHTML = `<canvas style="width:100%;height:100%;display:block;"></canvas>`;
-      const cv = box.querySelector('canvas'), dpr = window.devicePixelRatio || 1, rc = box.getBoundingClientRect();
-      cv.width = rc.width * dpr; cv.height = rc.height * dpr;
-      const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
-      const W = rc.width, H = rc.height;
-      ctx.fillStyle = "#0b0e11"; ctx.fillRect(0, 0, W, H);
-      const cls = candles.map(c => c.c), top = [], mid = [], low = [];
-      for (let i = 0; i < cls.length; i++) {
-        if (i < 19) { top.push(null); mid.push(null); low.push(null); continue; }
-        const sl = cls.slice(i - 19, i + 1), mn = sl.reduce((a, b) => a + b, 0) / 20;
-        const sd = Math.sqrt(sl.reduce((a, b) => a + Math.pow(b - mn, 2), 0) / 20);
-        mid.push(mn); top.push(mn + 2 * sd); low.push(mn - 2 * sd);
-      }
-      let all = []; candles.forEach((c, i) => { all.push(c.h, c.l); if (top[i]) all.push(top[i], low[i]); });
-      const lo = Math.min(...all), hi = Math.max(...all), toY = p => H - 16 - ((p - lo) / ((hi - lo) || 1)) * (H - 30);
-      const sx = (W - 50) / candles.length;
-      const ln = (arr, col) => { ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath(); let st = false; arr.forEach((v, i) => { if (v === null) return; const x = i * sx + sx / 2, y = toY(v); if (!st) { ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y); }); ctx.stroke(); };
-      ln(top, "rgba(59,130,246,.7)"); ln(mid, "rgba(247,166,0,.9)"); ln(low, "rgba(59,130,246,.7)");
-      candles.forEach((c, i) => {
-        const x = i * sx + sx / 2, b = c.c >= c.o;
-        ctx.strokeStyle = b ? "#0ecb81" : "#f6465d"; ctx.fillStyle = b ? "#0ecb81" : "#f6465d";
-        ctx.beginPath(); ctx.moveTo(x, toY(c.h)); ctx.lineTo(x, toY(c.l)); ctx.stroke();
-        ctx.fillRect(x - sx * .3, Math.min(toY(c.o), toY(c.c)), sx * .6, Math.max(1.5, Math.abs(toY(c.o) - toY(c.c))));
-      });
+      const tvSym = padanSimbolTV(symbol);
+      const cfg = {
+        autosize: true,
+        symbol: tvSym,
+        interval: String(interval || "60"),
+        timezone: "Asia/Kuala_Lumpur",
+        theme: "dark",
+        style: "1",
+        locale: "en",
+        backgroundColor: "#0b0e11",
+        gridColor: "rgba(43, 49, 57, 0.35)",
+        hide_top_toolbar: false,
+        hide_legend: true,
+        save_image: false,
+        studies: [
+          "STD;Bollinger_Bands",
+          "STD;EMA"
+        ]
+      };
+      const tvHost = ["s3", "tradingview", "com"].join(".");
+      const src = "https://" + tvHost + "/external-embedding/embed-widget-advanced-chart.js";
+      box.innerHTML = `<div class="tradingview-widget-container" style="height:100%;width:100%;"><div class="tradingview-widget-container__widget" style="height:100%;width:100%;"></div></div>`;
+      const sc = document.createElement("script");
+      sc.type = "text/javascript";
+      sc.src = src;
+      sc.async = true;
+      sc.innerHTML = JSON.stringify(cfg);
+      box.querySelector(".tradingview-widget-container").appendChild(sc);
     }
 
     function togolGraf() {
       const b = document.getElementById('liveChartBox'), btn = document.getElementById('btnGraf');
-      if (b.classList.contains('open')) { b.classList.remove('open'); btn.innerText = "📈 Graf"; }
-      else { b.classList.add('open'); btn.innerText = "✕ Tutup"; kemasKiniGraf(); }
+      if (b.classList.contains('open')) {
+        b.classList.remove('open');
+        b.innerHTML = "";
+        btn.innerText = "📈 Graf";
+      } else {
+        b.classList.add('open');
+        b.style.height = "340px";
+        btn.innerText = "✕ Tutup";
+        kemasKiniGraf();
+      }
     }
 
-    async function kemasKiniGraf() {
+    function kemasKiniGraf() {
       const b = document.getElementById('liveChartBox');
       if (!b.classList.contains('open')) return;
-      b.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--gold);font-size:12px;">Memuatkan graf BBMA...</div>`;
-      try {
-        const c = await panggilAPI(`mode=chart&pair=${encodeURIComponent(document.getElementById('lcPair').value)}&tf=${document.getElementById('lcTf').value}`);
-        lukisGraf('liveChartBox', c);
-      } catch (e) { b.innerHTML = `<div style="text-align:center;padding-top:90px;color:var(--mut);font-size:12px;">Graf tidak tersedia</div>`; }
+      paparWidgetTV('liveChartBox', document.getElementById('lcPair').value, document.getElementById('lcTf').value);
     }
 
-    async function bukaGrafKad(idx, pair, mode) {
+    function bukaGrafKad(idx, pair, mode) {
       const b = document.getElementById('cv-' + idx);
-      if (b.classList.contains('open')) { b.classList.remove('open'); return; }
+      if (b.classList.contains('open')) {
+        b.classList.remove('open');
+        b.innerHTML = "";
+        return;
+      }
       b.classList.add('open');
-      b.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--gold);font-size:12px;">Memuatkan graf ${pair}...</div>`;
-      try {
-        const c = await panggilAPI(`mode=chart&pair=${encodeURIComponent(pair)}&tf=${mode === 'SWING' ? '60' : '15'}`);
-        lukisGraf('cv-' + idx, c);
-      } catch (e) {}
+      b.style.height = "300px";
+      paparWidgetTV('cv-' + idx, pair, mode === 'SWING' ? '60' : '15');
     }
+
 
     function tapisSignal(j, el) {
       _filter = j;
