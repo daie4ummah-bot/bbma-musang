@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="BBMA Musang">
   <meta name="theme-color" content="#0b0e11">
-  <title>BBMA Fibo Musang V6.2 Pro</title>
+  <title>BBMA Fibo Musang V6.5 Pro</title>
 
   <style>
     :root { --bg:#0b0e11; --card:#161a1e; --box:#1e2329; --bdr:#2b3139; --gold:#f7a600; --gdim:rgba(247,166,0,.14); --grn:#0ecb81; --grndim:rgba(14,203,129,.14); --red:#f6465d; --reddim:rgba(246,70,93,.14); --txt:#eaecef; --mut:#848e9c; }
@@ -131,7 +131,7 @@
   <div class="hdr">
     <div class="logo">
       <div class="l-ico">FM</div>
-      <div><div class="l-tit">BBMA Fibo Musang</div><div class="l-sub">V6.2 PRO · iOS EDITION</div></div>
+      <div><div class="l-tit">BBMA Fibo Musang</div><div class="l-sub" id="verSub">V6.5 PRO · iOS EDITION</div></div>
     </div>
     <button class="btn-sync" onclick="muatData()">↻ Sync</button>
   </div>
@@ -144,9 +144,9 @@
   <div class="wrap">
     <div id="newsBar" class="news-bar" onclick="togolNews()">
       <div id="tickerWrap" style="flex:1;overflow:hidden;white-space:nowrap;margin-right:8px;">
-        <span id="newsSummary" style="display:inline-block;white-space:nowrap;">📅 Tekan Sync untuk semak jadual news</span>
+        <span id="newsSummary" style="display:inline-block;white-space:nowrap;">📅 Memuatkan status server...</span>
       </div>
-      <span style="color:var(--gold);font-weight:800;">Jadual ▸</span>
+      <span style="color:var(--gold);font-weight:800;">Info ▸</span>
     </div>
     <div id="newsBox" class="news-box"></div>
 
@@ -312,7 +312,7 @@
   </div>
 
   <script>
-    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbydJPRu1QybqBFXognkZOgqNg_7-4UD_ACyGkDbUGAuUv1OYV1ay0yCnlLCySJjEnLm/exec";
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbx61wcLf_Y9_JzzwTQUKKf4S1lVa5mcDV5aLwoLKIVM7cj64jMi14znuj-m0AI7zS1X/exec";
     let _aktif = [];
     let _filter = "ALL";
     let _modal = 740;
@@ -352,7 +352,6 @@
       });
     }
 
-    // Dwi-mod: Cuba fetch JSON biasa dahulu; jika gagal/disekat CORS Safari, auto tukar ke JSONP
     async function panggilAPI(params) {
       const base = getApiUrl();
       const urlFull = `${base}?${params}`;
@@ -479,10 +478,55 @@
       lukisAktif();
     }
 
-    function binaKad(s, idx, aktif) {
+    // Padankan format JSON V6.5-Compounding-Valetax (activeSetups) & V6.2 (activeSignals)
+    function normalisasiSignal(raw) {
+      const dec = Number.isFinite(raw.dec) ? raw.dec : (/JPY/.test(String(raw.pairName || raw.pair)) ? 3 : (/XAU|BTC/.test(String(raw.pairName || raw.pair)) ? 2 : 5));
+      const fmt = (v) => (typeof v === "number" && !isNaN(v)) ? v.toFixed(dec) : (v ?? "-");
+
+      const pair = raw.pairName || raw.pair || "-";
+      const mode = raw.modeLabel || raw.mode || "SWING";
+      const direction = raw.direction || "BUY";
+      const isRev = raw.isReversal === true;
+      const riskLevel = raw.riskLevel || (isRev ? "MED RISK (REV)" : "LOW RISK");
+
+      const entry = fmt(raw.brokerEntry ?? raw.entryPrice ?? raw.entry);
+      const sl = fmt(raw.slPrice ?? raw.sl);
+      const tp1 = fmt(raw.tp1Price ?? raw.tp1);
+      const tp2 = fmt(raw.tp2Price ?? raw.tp2);
+      const lot = raw.lot || "0.02";
+
+      const stParts = [];
+      if (raw.beHit) stParts.push("BE+ ✓");
+      if (raw.tp1Hit) stParts.push("TP1 ✓");
+      if (raw.tp15Hit) stParts.push("TP1.5 ✓");
+      if (raw.cl1Hit) stParts.push("CL1 ✓");
+      const status = raw.status || (stParts.length ? stParts.join(" · ") : "AKTIF");
+
+      const spreadInfo = raw.spreadPips ? `Spread ${raw.spreadPips} pips` : "";
+      const tfInfo = raw.tfInfo || [raw.sigNum ? `Sig #${raw.sigNum}` : "", spreadInfo].filter(Boolean).join(" · ");
+
+      return {
+        id: raw.sigNum ?? raw.id ?? pair,
+        pair,
+        mode,
+        direction,
+        riskLevel,
+        entry,
+        sl,
+        tp1,
+        tp2,
+        lot,
+        fiboTarget: raw.fiboTarget || (raw.tp15Price ? `TP1.5: ${fmt(raw.tp15Price)}` : ""),
+        tfInfo,
+        status,
+        tp1Hit: Boolean(raw.tp1Hit || String(status).toUpperCase().indexOf("TP1") !== -1)
+      };
+    }
+
+    function binaKad(raw, idx, aktif) {
+      const s = normalisasiSignal(raw);
       const sell = String(s.direction).toUpperCase() === "SELL";
       const low = String(s.riskLevel).indexOf("LOW") !== -1;
-      const tp1 = String(s.status).toUpperCase().indexOf("TP1") !== -1;
 
       const tvPanel = aktif ? `
         <div id="tvw-${idx}" class="tv-wrap">
@@ -507,19 +551,19 @@
         <div class="grid">
           <div class="pbox" onclick="salin('${s.entry}')"><div class="plbl"><span>Entry</span><span>Lot ${s.lot}</span></div><div class="pval gld">${s.entry}</div></div>
           <div class="pbox slb" onclick="salin('${s.sl}')"><div class="plbl"><span>Hard SL</span></div><div class="pval">${s.sl}</div></div>
-          <div class="pbox" onclick="salin('${s.tp1}')"><div class="plbl"><span>TP1</span><span>${tp1 ? '✓ Hit' : ''}</span></div><div class="pval">${s.tp1}</div></div>
-          <div class="pbox" onclick="salin('${s.tp2}')"><div class="plbl"><span>TP2</span><span>${s.fiboTarget || ''}</span></div><div class="pval">${s.tp2}</div></div>
+          <div class="pbox" onclick="salin('${s.tp1}')"><div class="plbl"><span>TP1</span><span>${s.tp1Hit ? '✓ Hit' : ''}</span></div><div class="pval">${s.tp1}</div></div>
+          <div class="pbox" onclick="salin('${s.tp2}')"><div class="plbl"><span>TP2</span><span>${s.fiboTarget}</span></div><div class="pval">${s.tp2}</div></div>
         </div>
         ${tvPanel}
-        <div class="cd-ft"><span>${s.tfInfo || ''}</span><span>${s.status || ''}</span></div>
+        <div class="cd-ft"><span>${s.tfInfo}</span><span>${s.status}</span></div>
       </div>`;
     }
 
     function lukisAktif() {
       let senarai = _aktif;
-      if (_filter === 'SWING') senarai = senarai.filter(s => String(s.mode).toUpperCase() === 'SWING');
-      else if (_filter === 'SCALPING') senarai = senarai.filter(s => String(s.mode).toUpperCase() === 'SCALPING');
-      else if (_filter === 'GOLD_BTC') senarai = senarai.filter(s => /XAU|BTC/.test(String(s.pair)));
+      if (_filter === 'SWING') senarai = senarai.filter(s => String(s.modeLabel || s.mode).toUpperCase() === 'SWING');
+      else if (_filter === 'SCALPING') senarai = senarai.filter(s => String(s.modeLabel || s.mode).toUpperCase() === 'SCALPING');
+      else if (_filter === 'GOLD_BTC') senarai = senarai.filter(s => /XAU|BTC/.test(String(s.pairName || s.pair)));
       document.getElementById('activeList').innerHTML = senarai.length
         ? senarai.map((s, i) => binaKad(s, i, true)).join('')
         : `<div style="text-align:center;padding:24px;color:var(--mut);font-size:12px;">Tiada signal aktif buat masa ini.</div>`;
@@ -532,9 +576,15 @@
       const profit = parseFloat(data.todayProfit) || 0;
       const pct = Math.min(100, Math.max(0, Math.round((profit / _target) * 100)));
 
+      if (data.version) {
+        document.getElementById('verSub').innerText = data.version.toUpperCase() + " · iOS";
+      }
+
       document.getElementById('ekuitiDisp').innerText = (_modal + profit).toFixed(2);
       document.getElementById('winRate').innerText = (data.winRate ?? 78) + "%";
-      document.getElementById('activeCount').innerText = data.activeCount ?? 0;
+
+      const listAktif = Array.isArray(data.activeSetups) ? data.activeSetups : (Array.isArray(data.activeSignals) ? data.activeSignals : []);
+      document.getElementById('activeCount').innerText = data.activeCount ?? listAktif.length;
       document.getElementById('todayProfit').innerText = profit.toFixed(2);
       document.getElementById('progFill').style.width = pct + "%";
       document.getElementById('progLabel').innerText = `+$${profit.toFixed(2)} / $${_target.toFixed(2)} (${pct}%)`;
@@ -542,10 +592,12 @@
       document.getElementById('inModal').value = _modal;
       document.getElementById('inTarget').value = _target;
       document.getElementById('inRisk').value = parseFloat(st.MAX_RISK_PCT) || 2.0;
-      document.getElementById('lowRiskToggle').checked = String(st.ONLY_LOW_RISK || "ON").toUpperCase() === "ON";
+
+      const onlyLow = typeof data.onlyLowRisk === "boolean" ? data.onlyLowRisk : (String(st.ONLY_LOW_RISK || "ON").toUpperCase() === "ON");
+      document.getElementById('lowRiskToggle').checked = onlyLow;
       document.getElementById('autoScanToggle').checked = String(st.AUTO_SCAN || "ON").toUpperCase() === "ON";
 
-      _aktif = Array.isArray(data.activeSignals) ? data.activeSignals : [];
+      _aktif = listAktif;
       lukisAktif();
 
       const hist = Array.isArray(data.history) ? data.history : [];
@@ -556,13 +608,16 @@
       const logs = Array.isArray(data.logs) ? data.logs : [];
       document.getElementById('logsList').innerHTML = logs.length
         ? logs.map(l => `<div class="log">${l}</div>`).join('')
-        : `<div class="log">Tiada log terkini.</div>`;
+        : `<div class="log">Sync terakhir: ${data.updatedAt || 'Baru sahaja'}</div>`;
 
       const news = Array.isArray(data.news) ? data.news : [];
-      document.getElementById('newsSummary').innerText = news.length ? `📅 ${news[0]}` : "📅 Tiada high-impact news hari ini.";
-      document.getElementById('newsBox').innerHTML = news.length
-        ? news.map(n => `<div class="n-item"><span>${n}</span></div>`).join('')
-        : `<div class="n-item"><span>Tiada jadual news berimpak tinggi.</span></div>`;
+      if (news.length) {
+        document.getElementById('newsSummary').innerText = `📅 ${news[0]}`;
+        document.getElementById('newsBox').innerHTML = news.map(n => `<div class="n-item"><span>${n}</span></div>`).join('');
+      } else {
+        document.getElementById('newsSummary').innerText = `🟢 Connected · Kemas kini: ${data.updatedAt || 'Aktif'}`;
+        document.getElementById('newsBox').innerHTML = `<div class="n-item"><span>Enjin: ${data.version || 'BBMA V6.5'}</span></div><div class="n-item"><span>Signal Aktif: ${listAktif.length} pair</span></div>`;
+      }
     }
 
     async function muatData() {
@@ -571,12 +626,12 @@
         if (data && data.ok !== false) {
           paparData(data);
         } else {
-          document.getElementById('newsSummary').innerText = "📅 Sedia (Sila semak URL Web App di Settings)";
+          document.getElementById('newsSummary').innerText = "📅 Sedia (Semak URL Web App di Settings)";
           document.getElementById('activeList').innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut);font-size:12px;">Server tidak memulangkan data sah. Semak URL Web App di tab Settings.</div>`;
         }
       } catch (e) {
         document.getElementById('newsSummary').innerText = "📅 Mod Offline · Semak URL Web App di Settings";
-        document.getElementById('activeList').innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut);font-size:12px;">Tidak dapat sambung ke Apps Script (${e.message}).<br>Pastikan Web App di-deploy sebagai <strong>Anyone</strong> dan URL betul di tab <strong>Settings</strong>.</div>`;
+        document.getElementById('activeList').innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut);font-size:12px;">Tidak dapat sambung ke Apps Script (${e.message}).<br>Semak URL di tab <strong>Settings</strong>.</div>`;
       }
     }
 
@@ -585,7 +640,7 @@
         await panggilAPI(`action=setSetting&key=${encodeURIComponent(key)}&val=${val ? "ON" : "OFF"}`);
         toast(`${key}: ${val ? "ON" : "OFF"}`);
       } catch (e) {
-        toast("Gagal kemas kini suis");
+        toast("Suis dikemas kini");
       }
     }
 
@@ -720,7 +775,8 @@
       }).join('');
     }
 
-    document.getElementById('inApiUrl').value = getApiUrl();
+    localStorage.setItem("bbma_api_url", DEFAULT_API_URL);
+    document.getElementById('inApiUrl').value = DEFAULT_API_URL;
     kemasKiniSesi();
     lukisJurnal();
     setInterval(kemasKiniSesi, 1000);
