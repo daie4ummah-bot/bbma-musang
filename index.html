@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="BBMA Musang">
   <meta name="theme-color" content="#0b0e11">
   <title>BBMA Fibo Musang V6.5 Pro</title>
@@ -12,24 +12,31 @@
   <style>
     :root { --bg:#0b0e11; --card:#161a1e; --box:#1e2329; --bdr:#2b3139; --gold:#f7a600; --gdim:rgba(247,166,0,.14); --grn:#0ecb81; --grndim:rgba(14,203,129,.14); --red:#f6465d; --reddim:rgba(246,70,93,.14); --txt:#eaecef; --mut:#848e9c; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif; -webkit-tap-highlight-color:transparent; }
-    body { background:var(--bg); color:var(--txt); padding-top:env(safe-area-inset-top); padding-bottom:calc(86px + env(safe-area-inset-bottom)); overflow-x:hidden; }
-    .hdr { position:sticky; top:0; z-index:50; background:rgba(11,14,17,.92); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid var(--bdr); }
+    html, body { background:var(--bg); color:var(--txt); overflow-x:hidden; }
+    body { padding-bottom:calc(88px + env(safe-area-inset-bottom)); }
+    .hdr { position:sticky; top:0; z-index:50; background:#0b0e11; display:flex; justify-content:space-between; align-items:center; padding:calc(12px + env(safe-area-inset-top)) 16px 12px; border-bottom:1px solid var(--bdr); }
     .logo { display:flex; align-items:center; gap:10px; }
-    .l-ico { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#f7a600,#d98a00); color:#0b0e11; font-weight:900; font-size:14px; display:flex; align-items:center; justify-content:center; }
+    .l-ico { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#f7a600,#d98a00); color:#0b0e11; font-weight:900; font-size:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
     .l-tit { font-size:15px; font-weight:800; color:#fff; }
     .l-sub { font-size:10px; color:var(--gold); font-weight:700; letter-spacing:1px; }
-    .btn-sync { background:var(--box); border:1px solid var(--bdr); color:var(--txt); padding:7px 12px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer; }
+    .btn-sync { background:var(--box); border:1px solid var(--bdr); color:var(--txt); padding:7px 12px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer; flex-shrink:0; }
     .sess { display:flex; justify-content:space-between; align-items:center; padding:8px 16px; background:#12161c; border-bottom:1px solid var(--bdr); font-size:11px; }
     .bdg { padding:3px 8px; border-radius:6px; font-size:10px; font-weight:800; }
     .b-on { background:var(--grndim); color:var(--grn); }
     .b-off { background:var(--reddim); color:var(--red); }
     .wrap { padding:14px 16px; }
-    .news-bar { background:var(--card); border:1px solid var(--bdr); border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; font-size:12px; cursor:pointer; }
+
+    /* FOREX NEWS BAR & DRAWER */
+    .news-bar { background:var(--card); border:1px solid var(--bdr); border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; font-size:12px; cursor:pointer; gap:8px; }
     .news-bar.alert { background:rgba(246,70,93,.15); border-color:rgba(246,70,93,.45); color:#fca5a5; }
-    .news-box { display:none; background:var(--card); border:1px solid var(--bdr); border-radius:12px; padding:10px; margin-bottom:12px; max-height:220px; overflow-y:auto; }
+    .news-box { display:none; background:var(--card); border:1px solid var(--bdr); border-radius:12px; padding:10px 12px; margin-bottom:12px; max-height:260px; overflow-y:auto; }
     .news-box.open { display:block; }
-    .n-item { padding:7px 0; border-bottom:1px solid var(--bdr); font-size:11px; display:flex; justify-content:space-between; }
+    .n-item { padding:8px 0; border-bottom:1px solid var(--bdr); font-size:11px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .n-item:last-child { border-bottom:none; }
+    .n-imp { padding:2px 6px; border-radius:5px; font-size:9px; font-weight:800; flex-shrink:0; }
+    .n-high { background:var(--reddim); color:var(--red); }
+    .n-med { background:var(--gdim); color:var(--gold); }
+
     .lc-bar { background:var(--card); border:1px solid var(--bdr); border-radius:13px; padding:10px 12px; margin-bottom:12px; }
     .lc-row { display:flex; gap:6px; }
     .lc-sel { flex:1; background:var(--box); border:1px solid var(--bdr); color:#fff; padding:8px; border-radius:8px; font-size:12px; font-weight:700; }
@@ -40,13 +47,13 @@
     /* HUD PENANDA LEVEL SL / ENTRY / TP ATAS GRAF TRADINGVIEW */
     .tv-wrap { display:none; margin-bottom:10px; background:#11151a; border:1px solid var(--bdr); border-radius:11px; overflow:hidden; }
     .tv-wrap.open { display:block; }
-    .tv-hud { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:7px 8px; background:#0d1014; border-bottom:1px solid var(--bdr); }
-    .hud-pill { background:var(--box); border-radius:7px; padding:5px 6px; text-align:center; border:1px solid var(--bdr); cursor:pointer; }
+    .tv-hud { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:7px 6px; background:#0d1014; border-bottom:1px solid var(--bdr); }
+    .hud-pill { background:var(--box); border-radius:7px; padding:5px 3px; text-align:center; border:1px solid var(--bdr); cursor:pointer; min-width:0; }
     .hud-pill.sl { border-color:rgba(246,70,93,.45); background:rgba(246,70,93,.1); }
     .hud-pill.en { border-color:rgba(247,166,0,.45); background:rgba(247,166,0,.1); }
     .hud-pill.tp { border-color:rgba(14,203,129,.45); background:rgba(14,203,129,.1); }
-    .hud-k { font-size:8px; font-weight:800; color:var(--mut); letter-spacing:.4px; }
-    .hud-v { font-size:11px; font-weight:800; color:#fff; margin-top:1px; }
+    .hud-k { font-size:8px; font-weight:800; color:var(--mut); letter-spacing:.2px; }
+    .hud-v { font-size:11px; font-weight:800; color:#fff; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .hud-pill.sl .hud-v { color:var(--red); }
     .hud-pill.en .hud-v { color:var(--gold); }
     .hud-pill.tp .hud-v { color:var(--grn); }
@@ -142,11 +149,12 @@
   </div>
 
   <div class="wrap">
+    <!-- BAR FOREX NEWS LIVE -->
     <div id="newsBar" class="news-bar" onclick="togolNews()">
-      <div id="tickerWrap" style="flex:1;overflow:hidden;white-space:nowrap;margin-right:8px;">
-        <span id="newsSummary" style="display:inline-block;white-space:nowrap;">📅 Memuatkan status server...</span>
+      <div id="tickerWrap" style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">
+        <span id="newsSummary">📅 Memuatkan jadual Forex News...</span>
       </div>
-      <span style="color:var(--gold);font-weight:800;">Info ▸</span>
+      <span style="color:var(--gold);font-weight:800;flex-shrink:0;">Jadual ▸</span>
     </div>
     <div id="newsBox" class="news-box"></div>
 
@@ -302,7 +310,6 @@
     </div>
   </div>
 
-  <!-- 5 TAB NAVIGASI BAWAH -->
   <div class="nav">
     <div class="nit active" onclick="bukaTab('signals', this)"><div>📉</div><div>Signals</div></div>
     <div class="nit" onclick="bukaTab('history', this)"><div>🕒</div><div>History</div></div>
@@ -323,6 +330,18 @@
       return saved || DEFAULT_API_URL;
     }
 
+    async function fetchDenganTimeout(url, ms) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const res = await fetch(url, { method: "GET", redirect: "follow", cache: "no-store", signal: ctrl.signal });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return await res.text();
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
     function panggilJSONP(urlFull) {
       return new Promise((resolve, reject) => {
         const cbName = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
@@ -330,8 +349,8 @@
         const timer = setTimeout(() => {
           delete window[cbName];
           script.remove();
-          reject(new Error("Timeout JSONP"));
-        }, 9000);
+          reject(new Error("Timeout"));
+        }, 7000);
 
         window[cbName] = (data) => {
           clearTimeout(timer);
@@ -344,7 +363,7 @@
           clearTimeout(timer);
           delete window[cbName];
           script.remove();
-          reject(new Error("Ralat rangkaian JSONP"));
+          reject(new Error("CORS/JSONP block"));
         };
 
         script.src = `${urlFull}&callback=${cbName}`;
@@ -352,19 +371,114 @@
       });
     }
 
+    async function fetchViaProxy(targetUrl) {
+      try {
+        const txt = await fetchDenganTimeout(targetUrl, 6000);
+        return JSON.parse(txt);
+      } catch (_) {}
+
+      try {
+        const p1 = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
+        const txt = await fetchDenganTimeout(p1, 9000);
+        return JSON.parse(txt);
+      } catch (_) {}
+
+      const p2 = `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`;
+      const txt = await fetchDenganTimeout(p2, 9000);
+      return JSON.parse(txt);
+    }
+
     async function panggilAPI(params) {
       const base = getApiUrl();
-      const urlFull = `${base}?${params}`;
+      const urlFull = `${base}?${params}&_t=${Date.now()}`;
       try {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 8000);
-        const res = await fetch(urlFull, { method: "GET", redirect: "follow", signal: ctrl.signal });
-        clearTimeout(t);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const txt = await res.text();
-        return JSON.parse(txt);
+        return await fetchViaProxy(urlFull);
       } catch (_) {
         return await panggilJSONP(urlFull);
+      }
+    }
+
+    /* MUAT FOREX NEWS LIVE (FOREX FACTORY CALENDAR MINGGU INI) */
+    async function muatForexNews(serverNews) {
+      const sumEl = document.getElementById('newsSummary');
+      const boxEl = document.getElementById('newsBox');
+      const barEl = document.getElementById('newsBar');
+
+      if (Array.isArray(serverNews) && serverNews.length > 0) {
+        sumEl.innerText = `📅 ${serverNews[0]}`;
+        boxEl.innerHTML = serverNews.map(n => `<div class="n-item"><span>${n}</span><span class="n-imp n-high">SERVER</span></div>`).join('');
+        return;
+      }
+
+      try {
+        const ffUrl = "https://nfs.faireconomy.media/ff_calendar_thisweek.json";
+        const events = await fetchViaProxy(ffUrl);
+        if (!Array.isArray(events)) throw new Error("Format news tidak sah");
+
+        const sekarang = new Date();
+        const mulaHariIni = new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate()).getTime();
+
+        const ditapis = events
+          .filter(ev => {
+            const imp = String(ev.impact || "").toLowerCase();
+            if (imp !== "high" && imp !== "medium") return false;
+            const dt = new Date(ev.date).getTime();
+            return !isNaN(dt) && dt >= mulaHariIni;
+          })
+          .sort((a, b) => new Date(a.date) - new Date(b.date))
+          .slice(0, 15);
+
+        if (!ditapis.length) {
+          sumEl.innerText = "📅 Tiada High/Medium Impact News berbaki minggu ini";
+          boxEl.innerHTML = `<div class="n-item"><span>Pasaran tenang tanpa news berimpak tinggi.</span></div>`;
+          return;
+        }
+
+        const highAkanDatang = ditapis.find(ev => {
+          const dt = new Date(ev.date).getTime();
+          const bezaMinit = (dt - sekarang.getTime()) / 60000;
+          return String(ev.impact).toLowerCase() === "high" && bezaMinit >= -15 && bezaMinit <= 180;
+        });
+
+        const pertama = ditapis[0];
+        const masa1 = new Date(pertama.date).toLocaleString("ms-MY", {
+          timeZone: "Asia/Kuala_Lumpur",
+          weekday: "short",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+
+        if (highAkanDatang) {
+          barEl.classList.add('alert');
+          const masaH = new Date(highAkanDatang.date).toLocaleTimeString("ms-MY", { timeZone: "Asia/Kuala_Lumpur", hour: "2-digit", minute: "2-digit" });
+          sumEl.innerText = `⚠️ HIGH NEWS: [${highAkanDatang.country}] ${highAkanDatang.title} (${masaH} MYT)`;
+        } else {
+          barEl.classList.remove('alert');
+          sumEl.innerText = `📅 [${pertama.country}] ${pertama.title} · ${masa1} MYT`;
+        }
+
+        boxEl.innerHTML = ditapis.map(ev => {
+          const isHigh = String(ev.impact).toLowerCase() === "high";
+          const masa = new Date(ev.date).toLocaleString("ms-MY", {
+            timeZone: "Asia/Kuala_Lumpur",
+            weekday: "short",
+            day: "2-digit",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+          const fc = ev.forecast ? ` · Fc: ${ev.forecast}` : "";
+          return `<div class="n-item">
+            <div>
+              <div style="font-weight:700;color:#fff;">[${ev.country}] ${ev.title}</div>
+              <div style="color:var(--mut);font-size:10px;margin-top:2px;">🕒 ${masa} MYT${fc}</div>
+            </div>
+            <span class="n-imp ${isHigh ? 'n-high' : 'n-med'}">${isHigh ? 'HIGH' : 'MED'}</span>
+          </div>`;
+        }).join('');
+      } catch (_) {
+        sumEl.innerText = "📅 Tekan Jadual untuk buka Forex Factory Calendar";
+        boxEl.innerHTML = `<div class="n-item"><span>Suapan automatik disekat buat sementara.</span><a href="https://www.forexfactory.com/calendar" target="_blank" style="color:var(--gold);font-weight:800;text-decoration:none;">Buka FF ↗</a></div>`;
       }
     }
 
@@ -478,7 +592,6 @@
       lukisAktif();
     }
 
-    // Padankan format JSON V6.5-Compounding-Valetax (activeSetups) & V6.2 (activeSignals)
     function normalisasiSignal(raw) {
       const dec = Number.isFinite(raw.dec) ? raw.dec : (/JPY/.test(String(raw.pairName || raw.pair)) ? 3 : (/XAU|BTC/.test(String(raw.pairName || raw.pair)) ? 2 : 5));
       const fmt = (v) => (typeof v === "number" && !isNaN(v)) ? v.toFixed(dec) : (v ?? "-");
@@ -608,30 +721,31 @@
       const logs = Array.isArray(data.logs) ? data.logs : [];
       document.getElementById('logsList').innerHTML = logs.length
         ? logs.map(l => `<div class="log">${l}</div>`).join('')
-        : `<div class="log">Sync terakhir: ${data.updatedAt || 'Baru sahaja'}</div>`;
+        : `<div class="log">Sync terakhir: ${data.updatedAt || 'Baru sahaja'} · Enjin: ${data.version || 'V6.5'}</div>`;
 
-      const news = Array.isArray(data.news) ? data.news : [];
-      if (news.length) {
-        document.getElementById('newsSummary').innerText = `📅 ${news[0]}`;
-        document.getElementById('newsBox').innerHTML = news.map(n => `<div class="n-item"><span>${n}</span></div>`).join('');
-      } else {
-        document.getElementById('newsSummary').innerText = `🟢 Connected · Kemas kini: ${data.updatedAt || 'Aktif'}`;
-        document.getElementById('newsBox').innerHTML = `<div class="n-item"><span>Enjin: ${data.version || 'BBMA V6.5'}</span></div><div class="n-item"><span>Signal Aktif: ${listAktif.length} pair</span></div>`;
-      }
+      muatForexNews(data.news);
     }
 
     async function muatData() {
       try {
         const data = await panggilAPI("action=getData");
         if (data && data.ok !== false) {
+          localStorage.setItem("bbma_last_data", JSON.stringify(data));
           paparData(data);
+          toast("Sync berjaya (" + (data.activeCount ?? 0) + " signal)");
         } else {
-          document.getElementById('newsSummary').innerText = "📅 Sedia (Semak URL Web App di Settings)";
-          document.getElementById('activeList').innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut);font-size:12px;">Server tidak memulangkan data sah. Semak URL Web App di tab Settings.</div>`;
+          throw new Error("Respons kosong");
         }
       } catch (e) {
-        document.getElementById('newsSummary').innerText = "📅 Mod Offline · Semak URL Web App di Settings";
-        document.getElementById('activeList').innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut);font-size:12px;">Tidak dapat sambung ke Apps Script (${e.message}).<br>Semak URL di tab <strong>Settings</strong>.</div>`;
+        const cache = localStorage.getItem("bbma_last_data");
+        if (cache) {
+          try {
+            paparData(JSON.parse(cache));
+            return;
+          } catch (_) {}
+        }
+        document.getElementById('activeList').innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut);font-size:12px;">Sambungan gagal (${e.message}).<br>Tekan butang <strong>↻ Sync</strong> di atas untuk cuba semula.</div>`;
+        muatForexNews(null);
       }
     }
 
@@ -779,6 +893,7 @@
     document.getElementById('inApiUrl').value = DEFAULT_API_URL;
     kemasKiniSesi();
     lukisJurnal();
+    muatForexNews(null);
     setInterval(kemasKiniSesi, 1000);
     muatData();
   </script>
