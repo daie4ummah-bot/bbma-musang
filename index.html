@@ -122,7 +122,7 @@
   .btn-sv { width:100%; background:var(--gold); color:#0b0e11; font-weight:800; border:none; padding:12px; border-radius:10px; font-size:13px; cursor:pointer; }
   .log { background:var(--card); border-left:3px solid var(--gold); padding:10px 12px; border-radius:10px; margin-bottom:8px; font-size:12px; }
 
-  /* JOURNAL & COMPOUNDING STYLES (GAMBAR 1) */
+  /* JOURNAL & COMPOUNDING STYLES */
   .j-hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
   .j-tit { font-size:12px; font-weight:800; color:#fff; letter-spacing:.5px; display:flex; align-items:center; gap:6px; }
   .btn-mdl { background:var(--box); border:1px solid var(--bdr); color:var(--gold); padding:5px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer; }
@@ -170,7 +170,7 @@
       <div class="l-sub">V6.2 PRO · iOS EDITION</div>
     </div>
   </div>
-  <button class="btn-sync" onclick="muatData()">↻ Sync</button>
+  <button class="btn-sync" onclick="muatData(true)">↻ Sync</button>
 </div>
 
 <div class="sess">
@@ -321,7 +321,7 @@
 
   <!-- TAB LOGS -->
   <div id="tab-logs" class="pane">
-    <div class="sec"><span>LOG AKTIVITI BOT</span></div>
+    <div class="sec"><span>LOG AKTIVITI BOT (TERKINI &amp; LAMA)</span><span id="logCountLbl" style="color:var(--gold);">0 rekod</span></div>
     <div id="logsList"></div>
   </div>
 
@@ -424,7 +424,7 @@ function panggilAPI(params) {
       delete window[cbName];
       script.remove();
       reject(new Error("Timeout"));
-    }, 12000);
+    }, 15000);
     window[cbName] = (data) => {
       clearTimeout(timer);
       delete window[cbName];
@@ -437,7 +437,7 @@ function panggilAPI(params) {
       script.remove();
       reject(new Error("Network error"));
     };
-    script.src = `${API_URL}?${params}&callback=${cbName}`;
+    script.src = `${API_URL}?${params}&_t=${Date.now()}&callback=${cbName}`;
     document.body.appendChild(script);
   });
 }
@@ -586,6 +586,28 @@ function lukisAktif() {
   document.getElementById('activeList').innerHTML = senarai.length ? senarai.map((s, i) => binaKad(s, i, true)).join('') : `<div style="text-align:center;padding:24px;color:var(--mut);font-size:12px;">Tiada signal aktif.</div>`;
 }
 
+function gabungDanSimpanLog(serverLogs) {
+  let cache = [];
+  try {
+    cache = JSON.parse(localStorage.getItem("bbma_logs_cache_v6") || "[]");
+  } catch (_) {
+    cache = [];
+  }
+  const masuk = Array.isArray(serverLogs) ? serverLogs.map(x => String(x)) : [];
+  const gabungan = [...masuk, ...cache];
+  const unik = [];
+  const dilihat = new Set();
+  for (const item of gabungan) {
+    if (item && !dilihat.has(item)) {
+      dilihat.add(item);
+      unik.push(item);
+    }
+    if (unik.length >= 100) break;
+  }
+  localStorage.setItem("bbma_logs_cache_v6", JSON.stringify(unik));
+  return unik;
+}
+
 function paparData(data) {
   const st = data.settings || {};
   _modal = parseFloat(st.MODAL_USD) || 740;
@@ -616,7 +638,8 @@ function paparData(data) {
   const hist = Array.isArray(data.history) ? data.history : [];
   document.getElementById('historyList').innerHTML = hist.length ? hist.map((s, i) => binaKad(s, i, false)).join('') : `<div style="text-align:center;padding:20px;color:var(--mut);font-size:12px;">Tiada rekod selesai.</div>`;
 
-  const logs = Array.isArray(data.logs) ? data.logs : [];
+  const logs = gabungDanSimpanLog(data.logs);
+  document.getElementById('logCountLbl').innerText = logs.length + " rekod";
   document.getElementById('logsList').innerHTML = logs.length ? logs.map(l => `<div class="log">${l}</div>`).join('') : `<div class="log">Tiada log terkini.</div>`;
 
   const news = Array.isArray(data.news) ? data.news : [];
@@ -624,11 +647,15 @@ function paparData(data) {
   document.getElementById('newsBox').innerHTML = news.length ? news.map(n => `<div class="n-item"><span>${n}</span></div>`).join('') : `<div class="n-item"><span>Tiada jadual news.</span></div>`;
 }
 
-async function muatData() {
+async function muatData(manual) {
   try {
-    const data = await panggilAPI("action=getData");
-    if (data && data.ok !== false) paparData(data);
-    else toast("Data tidak sah dari server");
+    const data = await panggilAPI("action=getData&limit=50&logLimit=100");
+    if (data && data.ok !== false) {
+      paparData(data);
+      if (manual) toast(`Sync OK (${(data.activeSignals || []).length} aktif)`);
+    } else {
+      toast("Data tidak sah dari server");
+    }
   } catch (e) {
     toast("Gagal sync: " + e.message);
   }
@@ -650,7 +677,7 @@ async function simpanTetapan() {
   try {
     await panggilAPI(`action=saveSettings&modal=${encodeURIComponent(m)}&target=${encodeURIComponent(t)}&risk=${encodeURIComponent(r)}`);
     toast("Tetapan disimpan");
-    muatData();
+    muatData(false);
   } catch (e) {
     toast("Gagal simpan tetapan");
   }
@@ -661,7 +688,7 @@ async function tutupPosisi(id, pair) {
   try {
     await panggilAPI(`action=closeSignal&id=${encodeURIComponent(id)}&status=${encodeURIComponent("CLOSED / BE+")}`);
     toast(`${pair} ditutup`);
-    muatData();
+    muatData(false);
   } catch (e) {
     toast("Gagal tutup posisi");
   }
@@ -764,7 +791,8 @@ kemaskiniSesi();
 kiraLot();
 lukisJurnal();
 setInterval(kemaskiniSesi, 1000);
-muatData();
+muatData(false);
+setInterval(() => muatData(false), 30000);
 </script>
 </body>
 </html>
