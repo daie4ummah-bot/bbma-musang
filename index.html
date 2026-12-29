@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>BBMA Fibo Musang V6.5 Pro</title>
@@ -30,21 +30,22 @@
 
     body {
       margin: 0;
-      padding: 0 0 88px 0;
+      padding: 0 0 calc(88px + env(safe-area-inset-bottom)) 0;
       background: var(--bg);
       color: var(--text);
       overflow-x: hidden;
     }
 
-    /* Header */
+    /* Header with iOS Safe Area Top Fix */
     .header {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(11, 14, 20, 0.94);
-      backdrop-filter: blur(10px);
+      background: rgba(11, 14, 20, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -186,7 +187,7 @@
       display: grid;
       grid-template-columns: 1.4fr 0.8fr auto;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     select, input {
@@ -214,6 +215,65 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .btn-chart.active {
+      background: var(--gold);
+      color: #0b0e14;
+      border-color: var(--gold);
+    }
+
+    /* Collapsible TradingView Chart Panel (Tap to Open/Close) */
+    .chart-drawer {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    .chart-drawer.open {
+      display: block;
+    }
+
+    .chart-drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: var(--card-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+    }
+
+    .chart-levels-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #10141d;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+    }
+
+    .lvl-chip {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lvl-entry { background: rgba(245, 158, 11, 0.16); color: var(--gold); }
+    .lvl-sl { background: rgba(239, 68, 68, 0.16); color: var(--red); }
+    .lvl-tp { background: rgba(16, 185, 129, 0.16); color: var(--green); }
+
+    .tv-container {
+      width: 100%;
+      height: 360px;
+      background: #0b0e14;
     }
 
     /* Cards */
@@ -357,11 +417,33 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
+      gap: 6px;
     }
 
     .sig-pair {
       font-weight: 800;
       font-size: 16px;
+    }
+
+    .sig-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-mini-chart {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-mini-chart:active {
+      transform: scale(0.95);
     }
 
     .sig-dir {
@@ -422,7 +504,7 @@
       font-weight: 700;
     }
 
-    /* Form Controls in Settings (Fixed iOS Wrapping & Overflow) */
+    /* Form Controls in Settings */
     .form-group {
       margin-bottom: 12px;
     }
@@ -525,6 +607,7 @@
       right: 0;
       background: rgba(11, 14, 20, 0.96);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -563,7 +646,7 @@
 
     .toast {
       position: fixed;
-      top: 64px;
+      top: calc(64px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       background: var(--green);
@@ -615,7 +698,7 @@
 
     <!-- Pair & Chart Selector -->
     <div class="chart-controls">
-      <select id="pairSelect" onchange="updateLotPreview()">
+      <select id="pairSelect" onchange="onPairOrTfChange()">
         <option value="XAUUSD">XAUUSD (GOLD)</option>
         <option value="BTCUSD">BTCUSD</option>
         <option value="EURUSD">EURUSD</option>
@@ -632,12 +715,26 @@
         <option value="EURAUD">EURAUD</option>
         <option value="GBPAUD">GBPAUD</option>
       </select>
-      <select id="tfSelect">
+      <select id="tfSelect" onchange="onPairOrTfChange()">
+        <option value="M5">M5</option>
         <option value="M15">M15</option>
         <option value="H1" selected>H1</option>
         <option value="H4">H4</option>
       </select>
-      <button class="btn-chart" onclick="openChart()">📈 Graf</button>
+      <button class="btn-chart" id="btnToggleChart" onclick="toggleChartDrawer()">📈 Graf</button>
+    </div>
+
+    <!-- Collapsible Embedded TradingView Chart (Opens ONLY on Tap) -->
+    <div class="chart-drawer" id="chartDrawer">
+      <div class="chart-drawer-head">
+        <div>
+          <strong style="color:var(--gold);" id="chartTitle">XAUUSD · H1</strong>
+          <span style="color:var(--muted);"> · BB 20 & EMA 9/50</span>
+        </div>
+        <button onclick="toggleChartDrawer(false)" style="background:none;border:none;color:var(--red);font-weight:800;font-size:12px;cursor:pointer;">✕ Tutup</button>
+      </div>
+      <div class="chart-levels-bar" id="chartLevelsBar"></div>
+      <div class="tv-container" id="tvWidgetContainer"></div>
     </div>
 
     <!-- TAB 1: SIGNALS -->
@@ -683,7 +780,7 @@
         <button class="pill" onclick="filterSignals('GOLD_BTC', this)">GOLD & BTC</button>
       </div>
 
-      <div class="section-title">SIGNAL AKTIF (TAP HARGA COPY)</div>
+      <div class="section-title">SIGNAL AKTIF (TAP HARGA COPY / TAP 📈 GRAF)</div>
       <div id="signalsContainer"></div>
 
       <div class="card" style="text-align:center;font-size:12px;color:var(--muted);">
@@ -701,7 +798,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: SETTINGS (FIXED & UPGRADED) -->
+    <!-- TAB 3: SETTINGS -->
     <section id="tab-settings" class="tab-pane">
       <div class="card">
         <h3 class="section-title">TETAPAN AKAUN & SERVER</h3>
@@ -734,7 +831,6 @@
 
         <button class="btn-primary" onclick="saveSettings()">SIMPAN TETAPAN</button>
 
-        <!-- Dynamic Risk & Lot Calculator Preview -->
         <div class="risk-summary" id="riskPreviewBox"></div>
       </div>
     </section>
@@ -744,8 +840,8 @@
       <div class="card">
         <h3 class="section-title">✈ LOG AKTIVITI BOT</h3>
         <div id="botLogs" style="font-family:monospace;font-size:11px;color:var(--muted);line-height:1.6;">
-          [21:00:00] Sistem V6.5 Pro bersedia.<br/>
-          [21:00:02] Kalkulator Risiko Auto (Gold/Forex/BTC) diaktifkan.
+          [21:12:00] Sistem V6.5 Pro bersedia.<br/>
+          [21:12:01] Mod Graf Tap-to-Open (BB 20 + EMA 9/50) diaktifkan.
         </div>
       </div>
     </section>
@@ -845,6 +941,9 @@
     </button>
   </nav>
 
+  <!-- TradingView Widget Library -->
+  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+
   <script>
     const DEFAULT_STATE = {
       url: "https://script.google.com/macros/s/AKfycbx61wcLf_Y9_J",
@@ -858,8 +957,8 @@
 
     let state = JSON.parse(localStorage.getItem("bbma_v65_state")) || DEFAULT_STATE;
     let currentFilter = "ALL";
+    let isChartOpen = false;
 
-    // Sample / Fallback Signals (Auto-replaced when live Google Apps Script responds)
     let signalsData = [
       {
         pair: "XAUUSD",
@@ -919,31 +1018,116 @@
       document.getElementById("newsList").classList.toggle("open");
     }
 
-    function openChart() {
-      const pair = document.getElementById("pairSelect").value;
-      const tf = document.getElementById("tfSelect").value;
-      const tfMap = { M15: "15", H1: "60", H4: "240" };
-      window.open(`https://www.tradingview.com/chart/?symbol=${pair}&interval=${tfMap[tf] || "60"}`, "_blank");
+    /* Embedded TradingView Chart Logic (Tap to Open) */
+    function mapTvSymbol(pair) {
+      if (pair === "XAUUSD") return "OANDA:XAUUSD";
+      if (pair === "BTCUSD") return "BINANCE:BTCUSDT";
+      return "FX:" + pair;
     }
 
-    // Calculate Pip Distance & Recommended Lot Size for Gold, Forex, and BTC
+    function mapTvInterval(tf) {
+      const map = { M5: "5", M15: "15", H1: "60", H4: "240" };
+      return map[tf] || "60";
+    }
+
+    function renderTradingViewChart(pair, tf) {
+      document.getElementById("chartTitle").textContent = `${pair} · ${tf}`;
+      const matched = signalsData.find(s => s.pair === pair);
+      const levelsBar = document.getElementById("chartLevelsBar");
+
+      if (matched) {
+        levelsBar.style.display = "flex";
+        levelsBar.innerHTML = `
+          <span class="lvl-chip lvl-entry" onclick="copyText('${matched.entry}')">ENTRY: ${matched.entry}</span>
+          <span class="lvl-chip lvl-sl" onclick="copyText('${matched.sl}')">SL: ${matched.sl}</span>
+          <span class="lvl-chip lvl-tp" onclick="copyText('${matched.tp1}')">TP1: ${matched.tp1}</span>
+          <span class="lvl-chip lvl-tp" onclick="copyText('${matched.tp2}')">TP2: ${matched.tp2}</span>
+        `;
+      } else {
+        levelsBar.style.display = "none";
+      }
+
+      const container = document.getElementById("tvWidgetContainer");
+      container.innerHTML = "";
+
+      if (typeof TradingView !== "undefined") {
+        new TradingView.widget({
+          autosize: true,
+          symbol: mapTvSymbol(pair),
+          interval: mapTvInterval(tf),
+          timezone: "Asia/Kuala_Lumpur",
+          theme: "dark",
+          style: "1",
+          locale: "en",
+          toolbar_bg: "#0b0e14",
+          enable_publishing: false,
+          hide_top_toolbar: false,
+          hide_legend: false,
+          save_image: false,
+          container_id: "tvWidgetContainer",
+          studies: [
+            "BB@tv-basicstudies",
+            "MAExp@tv-basicstudies"
+          ]
+        });
+      } else {
+        container.innerHTML = `<div style="padding:24px;text-align:center;color:var(--muted);font-size:12px;">Memuatkan graf TradingView... Pastikan sambungan internet aktif.</div>`;
+      }
+    }
+
+    function toggleChartDrawer(forceState) {
+      const drawer = document.getElementById("chartDrawer");
+      const btn = document.getElementById("btnToggleChart");
+      isChartOpen = typeof forceState === "boolean" ? forceState : !isChartOpen;
+
+      if (isChartOpen) {
+        drawer.classList.add("open");
+        btn.classList.add("active");
+        const pair = document.getElementById("pairSelect").value;
+        const tf = document.getElementById("tfSelect").value;
+        renderTradingViewChart(pair, tf);
+      } else {
+        drawer.classList.remove("open");
+        btn.classList.remove("active");
+        document.getElementById("tvWidgetContainer").innerHTML = "";
+      }
+    }
+
+    function openSignalChart(pair, tf) {
+      document.getElementById("pairSelect").value = pair;
+      if (["M5", "M15", "H1", "H4"].includes(tf)) {
+        document.getElementById("tfSelect").value = tf;
+      }
+      toggleChartDrawer(true);
+      document.getElementById("chartDrawer").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function onPairOrTfChange() {
+      if (isChartOpen) {
+        const pair = document.getElementById("pairSelect").value;
+        const tf = document.getElementById("tfSelect").value;
+        renderTradingViewChart(pair, tf);
+      }
+    }
+
+    /* Risk & Lot Calculation */
     function calcRiskMetrics(pair, entry, sl, balance, riskPct) {
       const riskUsd = (balance * riskPct) / 100;
       const diff = Math.abs(entry - sl);
       let pips = 0;
-      let pipValuePerLot = 10; // Standard $10/pip for major forex & gold
+      let pipValuePerLot = 10;
 
       if (pair.includes("XAU") || pair.includes("GOLD")) {
-        pips = diff * 10; // 1.00 move = 10 pips
+        pips = diff * 10;
         pipValuePerLot = 10;
       } else if (pair.includes("BTC")) {
-        pips = diff; // $1 move = 1 point
-        pipValuePerLot = 1; // 1 lot = $1 per $1 move (standard CFD)
+        pips = diff;
+        pipValuePerLot = 1;
       } else if (pair.includes("JPY")) {
-        pips = diff * 100; // 0.01 = 1 pip
+        pips = diff * 100;
         pipValuePerLot = 6.8;
       } else {
-        pips = diff * 10000; // 0.0001 = 1 pip
+        pips = diff * 10000;
         pipValuePerLot = 10;
       }
 
@@ -1050,7 +1234,10 @@
                 <span class="sig-pair">${s.pair}</span>
                 <span style="font-size:11px;color:var(--muted);margin-left:6px;">${s.tf} · ${s.setup}</span>
               </div>
-              <span class="sig-dir ${isSell ? "sell" : "buy"}">${s.dir}</span>
+              <div class="sig-actions">
+                <button class="btn-mini-chart" onclick="openSignalChart('${s.pair}', '${s.tf}')">📈 Graf</button>
+                <span class="sig-dir ${isSell ? "sell" : "buy"}">${s.dir}</span>
+              </div>
             </div>
             <div class="sig-grid">
               <div class="price-box" onclick="copyText('${s.entry}')">
@@ -1125,7 +1312,6 @@
       document.getElementById("targetBar").style.width = `${targetPct}%`;
       document.getElementById("todayDone").textContent = `${net >= 0 ? "+" : "-"}$${Math.abs(net).toFixed(2)}`;
 
-      // Sync Journal Starting Capital with Settings Balance
       document.getElementById("journalStart").textContent = `$${state.balance.toFixed(2)}`;
       document.getElementById("journalCurrent").textContent = `$${currentBal.toFixed(2)} (${net >= 0 ? "+" : ""}${growthPct}%)`;
       document.getElementById("journalProfit").textContent = `+$${profit.toFixed(2)}`;
@@ -1155,6 +1341,7 @@
         if (Array.isArray(data.signals) && data.signals.length > 0) {
           signalsData = data.signals;
           renderSignals();
+          if (isChartOpen) onPairOrTfChange();
         }
         showToast("Sync Berjaya!");
       } catch (e) {
