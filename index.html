@@ -1,877 +1,1386 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>BBMA Fibo Musang V6.5 Pro</title>
-  <style>
-    :root {
-      --bg:#0d1015; --card:#151922; --box:#1c212c; --sl:#2c1619; --hit:#132b20;
-      --bdr:#252c38; --gold:#f0b90b; --gdim:rgba(240,185,11,.15);
-      --grn:#10b981; --grndim:rgba(16,185,129,.15); --red:#ef4444;
-      --txt:#f3f4f6; --mut:#9ca3af;
-    }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,sans-serif; -webkit-tap-highlight-color:transparent; }
-    body { background:var(--bg); color:var(--txt); padding-bottom:105px; overflow-x:hidden; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>BBMA Fibo Musang V6.5 Pro</title>
+<style>
+  :root {
+    --bg-dark: #0b0f17;
+    --bg-card: #131a26;
+    --bg-elevated: #1b2434;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --accent-gold: #f59e0b;
+    --accent-emerald: #10b981;
+    --accent-cyan: #06b6d4;
+    --accent-orange: #f97316;
+    --accent-red: #ef4444;
+    --safe-top: env(safe-area-inset-top, 12px);
+    --safe-bottom: env(safe-area-inset-bottom, 18px);
+  }
 
-    /* Header Asal FM */
-    .header { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--bdr); background:#11151d; }
-    .brand { display:flex; align-items:center; gap:10px; }
-    .b-ico { width:36px; height:36px; border-radius:9px; background:var(--gold); color:#0d1015; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:900; }
-    .b-tit { font-size:15px; font-weight:800; color:#fff; }
-    .b-sub { font-size:9px; color:var(--gold); font-weight:700; letter-spacing:1.1px; }
-    .btn-sync { background:var(--card); border:1px solid var(--bdr); color:var(--txt); padding:7px 12px; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-    .wrap { padding:14px 16px; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    line-height: 1.45;
+    padding-top: calc(var(--safe-top) + 6px);
+    padding-bottom: calc(var(--safe-bottom) + 86px);
+    overflow-x: hidden;
+  }
 
-    /* Bar Forex News Live Ticker (Boleh Buka/Tutup Jadual News) */
-    .news-bar { background:#18131a; border:1px solid rgba(239,68,68,.4); border-radius:12px; padding:8px 12px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
-    .news-badge { background:rgba(239,68,68,.2); color:#fca5a5; font-size:9px; font-weight:800; padding:3px 7px; border-radius:6px; white-space:nowrap; }
-    .news-ticker-wrap { flex:1; overflow:hidden; white-space:nowrap; position:relative; }
-    .news-ticker-move { display:inline-block; padding-left:100%; animation:gerakNews 18s linear infinite; font-size:11px; color:#fff; font-weight:700; }
-    .news-ticker-wrap:hover .news-ticker-move, .news-ticker-wrap:active .news-ticker-move { animation-play-state:paused; }
-    @keyframes gerakNews { 0% { transform:translateX(0); } 100% { transform:translateX(-100%); } }
-    .btn-news { background:var(--box); border:1px solid var(--bdr); color:var(--gold); padding:4px 8px; border-radius:7px; font-size:10px; font-weight:800; white-space:nowrap; cursor:pointer; }
-    .news-drop { display:none; height:320px; margin-bottom:14px; border-radius:12px; overflow:hidden; border:1px solid var(--bdr); background:#11151d; }
-    .news-drop.open { display:block; }
+  /* Header */
+  .app-header {
+    padding: 12px 16px 10px;
+    background: linear-gradient(180deg, #131a26 0%, #0b0f17 100%);
+    border-bottom: 1px solid var(--border-subtle);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
 
-    /* Bar Graf Dropdown Asal */
-    .lc-bar { background:var(--card); border:1px solid var(--bdr); border-radius:13px; padding:10px 12px; margin-bottom:14px; }
-    .lc-row { display:flex; gap:6px; }
-    .lc-sel { flex:1; background:var(--box); border:1px solid var(--bdr); color:#fff; padding:8px 10px; border-radius:8px; font-size:12px; font-weight:700; }
-    .lc-btn { background:var(--gdim); border:1px solid rgba(240,185,11,.45); color:var(--gold); padding:8px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; }
-    .tv-drop { display:none; height:290px; margin-top:10px; border-radius:10px; overflow:hidden; border:1px solid var(--bdr); }
-    .tv-drop.open { display:block; }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
 
-    /* Kad Baki Ekuiti Semasa Asal */
-    .eq-card { background:var(--card); border:1px solid var(--bdr); border-radius:15px; padding:15px; margin-bottom:14px; }
-    .eq-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
-    .eq-lbl { font-size:10px; color:var(--mut); font-weight:700; letter-spacing:.8px; }
-    .eq-val { font-size:28px; font-weight:900; color:#fff; margin-top:2px; }
-    .wr-bdg { background:var(--gdim); border:1px solid rgba(240,185,11,.35); color:var(--gold); padding:5px 10px; border-radius:10px; font-size:11px; font-weight:800; }
-    .p-bg { width:100%; height:6px; background:#252b37; border-radius:8px; overflow:hidden; margin-bottom:8px; }
-    .p-fl { height:100%; width:0%; background:var(--grn); transition:.3s; }
-    .p-tx { display:flex; justify-content:space-between; font-size:11px; font-weight:700; }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
 
-    /* Kad Suis Low Risk Only & Auto Scan 15 Pair Asal */
-    .sw-card { background:var(--card); border:1px solid var(--bdr); border-radius:15px; overflow:hidden; margin-bottom:14px; }
-    .sw-row { display:flex; align-items:center; justify-content:space-between; padding:13px 15px; border-bottom:1px solid var(--bdr); }
-    .sw-row:last-child { border-bottom:none; }
-    .sw-tit { font-size:13px; font-weight:700; color:#fff; }
-    .sw-sub { font-size:10px; color:var(--mut); margin-top:2px; }
-    .sw { position:relative; display:inline-block; width:44px; height:24px; flex-shrink:0; }
-    .sw input { opacity:0; width:0; height:0; }
-    .sl { position:absolute; inset:0; background:#2d3442; border-radius:24px; transition:.3s; cursor:pointer; }
-    .sl:before { position:absolute; content:""; height:18px; width:18px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.3s; }
-    input:checked + .sl { background:var(--grn); }
-    input:checked + .sl:before { transform:translateX(20px); }
+  .badge-pro {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #000;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
 
-    /* Pills Penapis Asal */
-    .pills { display:flex; gap:6px; margin-bottom:13px; overflow-x:auto; }
-    .pill { background:var(--card); border:1px solid var(--bdr); color:var(--mut); padding:7px 13px; border-radius:18px; font-size:11px; font-weight:800; white-space:nowrap; cursor:pointer; }
-    .pill.active { background:var(--gold); color:#0d1015; border-color:var(--gold); }
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+  }
 
-    .sec { font-size:11px; font-weight:800; color:var(--mut); letter-spacing:.8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-emerald);
+    box-shadow: 0 0 8px var(--accent-emerald);
+  }
 
-    /* Kad Signal Asal dengan Mini Chart TV Boleh Buka/Tutup */
-    .card { background:var(--card); border:1px solid var(--bdr); border-radius:16px; padding:13px; margin-bottom:14px; }
-    .c-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
-    .c-pair { font-size:17px; font-weight:900; color:#fff; margin-right:6px; }
-    .c-dir { font-size:10px; font-weight:800; padding:3px 7px; border-radius:6px; background:var(--grndim); color:var(--grn); }
-    .c-dir.sell { background:rgba(239,68,68,.16); color:#f87171; }
-    .r-bdg { font-size:10px; font-weight:800; padding:4px 9px; border-radius:15px; }
-    .r-low { background:var(--grndim); color:var(--grn); }
-    .r-med { background:var(--gdim); color:var(--gold); }
+  .status-dot.offline {
+    background: var(--accent-red);
+    box-shadow: 0 0 8px var(--accent-red);
+  }
 
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
-    .box { background:var(--box); border:1px solid var(--bdr); border-radius:10px; padding:9px 10px; cursor:pointer; }
-    .box.slb { background:var(--sl); border-color:rgba(239,68,68,.3); }
-    .lbl { font-size:10px; color:var(--mut); display:flex; justify-content:space-between; margin-bottom:3px; }
-    .val { font-size:15px; font-weight:800; color:#fff; }
-    .val.gld { color:var(--gold); }
+  /* Ticker */
+  .news-ticker {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: #fcd34d;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
 
-    /* Bar ENTRY / TP1 / TP2 di atas mini TV asal */
-    .lvl-strip { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:8px; }
-    .lvl-pill { background:#11151d; border:1px solid var(--bdr); border-radius:7px; padding:5px 7px; display:flex; justify-content:space-between; align-items:center; font-size:10px; font-weight:800; cursor:pointer; }
-    .lvl-pill.ent { border-color:rgba(240,185,11,.45); color:var(--gold); }
-    .lvl-pill.tp { border-color:rgba(16,185,129,.4); color:var(--grn); }
+  .ticker-label {
+    background: #f59e0b;
+    color: #000;
+    font-weight: 800;
+    font-size: 9px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
 
-    /* Butang Buka/Tutup Graf dalam Kad Signal */
-    .btn-card-tv { width:100%; background:var(--gdim); border:1px solid rgba(240,185,11,.4); color:var(--gold); padding:8px; border-radius:9px; font-size:11px; font-weight:800; margin-bottom:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; }
-    .mini-tv { display:none; width:100%; height:235px; border-radius:10px; overflow:hidden; border:1px solid var(--bdr); background:#0d1015; margin-bottom:8px; }
-    .mini-tv.open { display:block; }
+  .ticker-scroll {
+    display: inline-block;
+    animation: marquee 24s linear infinite;
+  }
 
-    .c-ft { background:#11151d; border:1px solid var(--bdr); border-radius:8px; padding:7px 10px; font-size:10px; display:flex; justify-content:space-between; color:var(--mut); align-items:center; }
-    .c-ft.hit { background:var(--hit); color:var(--grn); font-weight:700; }
-    .btn-hide { background:transparent; border:1px solid var(--bdr); color:var(--mut); padding:3px 7px; border-radius:6px; font-size:10px; cursor:pointer; }
+  @keyframes marquee {
+    0% { transform: translateX(10%); }
+    100% { transform: translateX(-100%); }
+  }
 
-    /* Panes & Forms */
-    .pane { display:none; }
-    .pane.active { display:block; }
-    .grp { background:var(--card); border:1px solid var(--bdr); border-radius:14px; padding:14px; margin-bottom:13px; overflow-x:auto; }
-    .inp { width:100%; background:var(--box); border:1px solid var(--bdr); color:#fff; padding:10px; border-radius:8px; font-size:13px; margin:5px 0 11px; }
-    .btn-sv { width:100%; background:var(--gold); color:#0d1015; font-weight:800; border:none; padding:11px; border-radius:9px; font-size:13px; cursor:pointer; }
-    .btn-ex { width:100%; background:var(--grndim); color:var(--grn); font-weight:800; border:1px solid rgba(16,185,129,.4); padding:10px; border-radius:9px; font-size:12px; margin-top:8px; cursor:pointer; }
-    .btn-del { background:rgba(239,68,68,.15); border:1px solid rgba(239,68,68,.4); color:#fca5a5; padding:4px 8px; border-radius:6px; font-size:10px; font-weight:700; cursor:pointer; }
-    .log { background:var(--card); border-left:3px solid var(--gold); padding:10px 12px; border-radius:8px; margin-bottom:8px; font-size:11px; word-break:break-word; }
-    .tbl { width:100%; border-collapse:collapse; font-size:10.5px; margin-top:4px; }
-    .tbl th, .tbl td { border:1px solid var(--bdr); padding:7px 5px; text-align:left; vertical-align:top; }
-    .tbl th { background:#11151d; color:var(--gold); font-weight:800; }
+  /* Container */
+  .container {
+    padding: 12px 14px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
 
-    /* Bar Navigasi Bawah Asal */
-    .nav { position:fixed; bottom:18px; left:10px; right:10px; background:#131720; border:1px solid var(--bdr); border-radius:15px; display:flex; padding:9px 0; z-index:99; box-shadow:0 8px 24px rgba(0,0,0,.6); }
-    .n-it { flex:1; text-align:center; color:var(--mut); font-size:10px; cursor:pointer; }
-    .n-it.active { color:var(--gold); font-weight:700; }
-    .toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); background:var(--gold); color:#000; padding:7px 15px; border-radius:18px; font-size:12px; font-weight:700; opacity:0; pointer-events:none; transition:.3s; z-index:999; }
-    .toast.show { opacity:1; }
-  </style>
+  .tab-section {
+    display: none;
+  }
+
+  .tab-section.active {
+    display: block;
+  }
+
+  /* Capital & Target Bar */
+  .capital-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .cap-box label {
+    display: block;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+  }
+
+  .cap-input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--bg-dark);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 6px 10px;
+  }
+
+  .cap-input-wrap span {
+    color: var(--accent-emerald);
+    font-weight: 700;
+    margin-right: 4px;
+    font-size: 14px;
+  }
+
+  .cap-input-wrap input {
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    font-size: 15px;
+    font-weight: 700;
+    width: 100%;
+    outline: none;
+  }
+
+  .target-display {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--accent-emerald);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Summary & Controls */
+  .summary-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-elevated);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+
+  .summary-counts {
+    font-weight: 700;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .count-wajib { color: #34d399; }
+  .count-pilihan { color: #fb923c; }
+
+  .sound-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+    cursor: pointer;
+    background: var(--bg-dark);
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .sound-toggle input {
+    accent-color: var(--accent-emerald);
+  }
+
+  /* Filter Pills */
+  .filter-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+
+  .filter-bar::-webkit-scrollbar { display: none; }
+
+  .filter-btn {
+    background: var(--bg-card);
+    color: var(--text-muted);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .filter-btn.active {
+    background: var(--text-main);
+    color: var(--bg-dark);
+    border-color: var(--text-main);
+  }
+
+  /* Signal Cards with Color Coding */
+  .signal-card {
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border-subtle);
+    border-left-width: 4px;
+    position: relative;
+    transition: transform 0.15s ease;
+  }
+
+  /* 1. MAJOR SWING (isReversal: false) -> Hijau Zamrud */
+  .signal-card.type-major {
+    border-left-color: #10b981;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, #131a26 65%);
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+
+  /* 2. SWING Trend (isReversal: false) -> Emas / Kuning */
+  .signal-card.type-swing {
+    border-left-color: #f59e0b;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, #131a26 65%);
+    border-color: rgba(245, 158, 11, 0.3);
+  }
+
+  /* 3. SCALPING (isReversal: false) -> Biru Cyan */
+  .signal-card.type-scalp {
+    border-left-color: #06b6d4;
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.14) 0%, #131a26 65%);
+    border-color: rgba(6, 182, 212, 0.3);
+  }
+
+  /* 4. SWING Reversal (isReversal: true) -> Oren / Merah Jambu */
+  .signal-card.type-reversal {
+    border-left-color: #f97316;
+    background: linear-gradient(135deg, rgba(249, 115, 22, 0.15) 0%, rgba(236, 72, 153, 0.06) 45%, #131a26 75%);
+    border-color: rgba(249, 115, 22, 0.32);
+  }
+
+  /* Large Status Badge at Top of Card */
+  .entry-status-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .status-badge-lg {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .badge-major {
+    background: rgba(16, 185, 129, 0.22);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+  }
+
+  .badge-swing {
+    background: rgba(245, 158, 11, 0.22);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+  }
+
+  .badge-scalp {
+    background: rgba(6, 182, 212, 0.22);
+    color: #67e8f9;
+    border: 1px solid rgba(6, 182, 212, 0.45);
+  }
+
+  .badge-reversal {
+    background: rgba(249, 115, 22, 0.22);
+    color: #fdba74;
+    border: 1px solid rgba(249, 115, 22, 0.45);
+  }
+
+  .setup-tf-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: rgba(0, 0, 0, 0.35);
+    padding: 3px 8px;
+    border-radius: 5px;
+  }
+
+  .signal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .pair-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pair-name {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .dir-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 5px;
+    text-transform: uppercase;
+  }
+
+  .dir-buy {
+    background: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+  }
+
+  .dir-sell {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+  }
+
+  .lot-pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .levels-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .level-box {
+    background: rgba(11, 15, 23, 0.75);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+
+  .level-box span {
+    display: block;
+    font-size: 9.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .level-box strong {
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .lvl-sl strong { color: #f87171; }
+  .lvl-tp1 strong { color: #34d399; }
+  .lvl-tp2 strong { color: #6ee7b7; }
+
+  .action-advice {
+    font-size: 11px;
+    color: #cbd5e1;
+    background: rgba(0, 0, 0, 0.28);
+    padding: 7px 10px;
+    border-radius: 7px;
+    margin-bottom: 10px;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-card {
+    flex: 1;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-main);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .btn-card.primary {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(16, 185, 129, 0.4);
+    color: #6ee7b7;
+  }
+
+  .tv-chart-box {
+    margin-top: 10px;
+    height: 240px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    display: none;
+  }
+
+  .tv-chart-box.open {
+    display: block;
+  }
+
+  /* Toast Notification */
+  .toast-banner {
+    position: fixed;
+    top: calc(var(--safe-top) + 10px);
+    left: 14px;
+    right: 14px;
+    max-width: 612px;
+    margin: 0 auto;
+    background: #1e293b;
+    border: 1px solid var(--accent-emerald);
+    border-left-width: 5px;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    z-index: 100;
+    display: none;
+    animation: slideDown 0.25s ease;
+  }
+
+  @keyframes slideDown {
+    from { transform: translateY(-25px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* Lot Schedule Table */
+  .table-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  th, td {
+    padding: 8px 6px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  th {
+    color: var(--text-muted);
+    font-size: 10.5px;
+    text-transform: uppercase;
+  }
+
+  /* Journal Form */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .input-ctrl {
+    width: 100%;
+    background: var(--bg-dark);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 9px 10px;
+    color: var(--text-main);
+    font-size: 12.5px;
+  }
+
+  .btn-submit {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent-emerald);
+    color: #052e16;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+
+  .journal-item {
+    background: var(--bg-dark);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    padding: 10px;
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .btn-del {
+    background: rgba(239, 68, 68, 0.18);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Bottom Nav Raised for Safari */
+  .bottom-nav {
+    position: fixed;
+    bottom: 18px;
+    left: 14px;
+    right: 14px;
+    max-width: 612px;
+    margin: 0 auto;
+    background: rgba(19, 26, 38, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px;
+    z-index: 50;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 6px 4px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+
+  .nav-btn.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+
+  .nav-icon {
+    font-size: 16px;
+  }
+</style>
 </head>
 <body>
-  <div id="toast" class="toast">Disalin!</div>
 
-  <!-- HEADER ASAL FM -->
-  <div class="header">
-    <div class="brand">
-      <div class="b-ico">FM</div>
-      <div>
-        <div class="b-tit">BBMA Fibo Musang</div>
-        <div class="b-sub">V6.5-COMPOUNDING-VALETAX · IOS</div>
-      </div>
+  <!-- Smart Notification Toast -->
+  <div id="signalToast" class="toast-banner">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <strong id="toastTitle" style="font-size:13px;">🔔 Signal Baru Masuk</strong>
+      <button onclick="hideToast()" style="background:none; border:none; color:#94a3b8; font-size:14px; cursor:pointer;">✕</button>
     </div>
-    <button type="button" class="btn-sync" onclick="muatData()">↻ Sync</button>
+    <div id="toastBody" style="font-size:12px; color:#e2e8f0;"></div>
   </div>
 
-  <div class="wrap">
-    <!-- BAR FOREX NEWS TICKER + KALENDAR BOLEH BUKA/TUTUP -->
-    <div class="news-bar">
-      <span class="news-badge">📰 NEWS</span>
-      <div class="news-ticker-wrap">
-        <div id="newsTickerTxt" class="news-ticker-move">Semak kalendar ekonomi Forex Factory (USD/EUR/GBP/JPY High Impact) sebelum entry · Elak entry 15 minit sebelum & selepas berita merah!</div>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand-title">
+        <span>BBMA FIBO MUSANG</span>
+        <span class="badge-pro">V6.5 PRO</span>
       </div>
-      <button type="button" id="btnNewsToggle" class="btn-news" onclick="togolNews()">📅 Kalendar</button>
+      <div class="status-pill" onclick="syncSignals(true)">
+        <span id="connDot" class="status-dot"></span>
+        <span id="connText">Live Sync</span>
+      </div>
     </div>
-    <div id="newsDropBox" class="news-drop"></div>
+    <div class="news-ticker">
+      <span class="ticker-label">FOREX NEWS</span>
+      <div style="overflow:hidden; width:100%;">
+        <span class="ticker-scroll" id="newsTickerText">
+          USD High Impact: NFP &amp; FOMC Rate Statement | XAUUSD Volatiliti Tinggi Sesi London–NY | Fokus Setup WAJIB MASUK (A+) untuk capai target $50/hari dengan selamat.
+        </span>
+      </div>
+    </div>
+  </header>
 
-    <!-- BAR GRAF ATAS ASAL -->
-    <div class="lc-bar">
-      <div class="lc-row">
-        <select id="lcPair" class="lc-sel" onchange="kemasKiniGrafAtas()">
-          <option value="BINANCE:BTCUSDT">BTCUSD</option>
-          <option value="OANDA:XAUUSD">XAUUSD</option>
-          <option value="OANDA:EURUSD">EURUSD</option>
-          <option value="OANDA:GBPUSD">GBPUSD</option>
-          <option value="OANDA:USDJPY">USDJPY</option>
-          <option value="OANDA:GBPJPY">GBPJPY</option>
-          <option value="OANDA:EURJPY">EURJPY</option>
-          <option value="OANDA:AUDUSD">AUDUSD</option>
-          <option value="OANDA:USDCAD">USDCAD</option>
-          <option value="OANDA:USDCHF">USDCHF</option>
-          <option value="OANDA:NZDUSD">NZDUSD</option>
-          <option value="OANDA:EURGBP">EURGBP</option>
-          <option value="OANDA:AUDJPY">AUDJPY</option>
-          <option value="OANDA:EURAUD">EURAUD</option>
-          <option value="OANDA:GBPAUD">GBPAUD</option>
-        </select>
-        <select id="lcTf" class="lc-sel" style="max-width:72px;" onchange="kemasKiniGrafAtas()">
-          <option value="15">M15</option>
-          <option value="60" selected>H1</option>
-          <option value="240">H4</option>
-        </select>
-        <button type="button" id="btnGrafAtas" class="lc-btn" onclick="togolGrafAtas()">📈 Graf</button>
-      </div>
-      <div id="grafAtasBox" class="tv-drop"></div>
-    </div>
+  <main class="container">
 
     <!-- TAB 1: SIGNALS -->
-    <div id="tab-signals" class="pane active">
-      <div class="eq-card">
-        <div class="eq-top">
-          <div>
-            <div class="eq-lbl">BAKI EKUITI SEMASA</div>
-            <div class="eq-val">$<span id="ekuitiDisp">550.00</span></div>
+    <section id="tab-signals" class="tab-section active">
+      <div class="capital-card">
+        <div class="cap-box">
+          <label>Modal Akaun (Valetax)</label>
+          <div class="cap-input-wrap">
+            <span>$</span>
+            <input type="number" id="capitalInput" value="550" min="10" step="10" oninput="onCapitalChange()">
           </div>
-          <div class="wr-bdg">🏆 Win Rate <span id="winRateDisp">78%</span></div>
         </div>
-        <div class="p-bg"><div id="progFill" class="p-fl"></div></div>
-        <div class="p-tx">
-          <span id="progLabel" style="color:var(--grn);">+$0.00 / $50.00 (0%)</span>
-          <span style="color:#fff;">Aktif: <strong id="activeCount">0</strong></span>
-        </div>
-      </div>
-
-      <div class="sw-card">
-        <div class="sw-row">
-          <div>
-            <div class="sw-tit">🛡️ Low Risk Only</div>
-            <div class="sw-sub">Tapis & hantar Trend/Reentry kukuh sahaja</div>
+        <div class="cap-box">
+          <label>Target Harian (9.1%)</label>
+          <div class="target-display">
+            <span id="dailyTargetVal">$50.00</span>
+            <span style="font-size:10px; opacity:0.85;">/ hari</span>
           </div>
-          <label class="sw">
-            <input type="checkbox" id="lowRiskToggle" onchange="lukisSignal()">
-            <span class="sl"></span>
-          </label>
-        </div>
-        <div class="sw-row">
-          <div>
-            <div class="sw-tit">🔄 Auto Scan 15 Pair</div>
-            <div class="sw-sub" id="scanSubTxt">Imbasan latar belakang automatik</div>
-          </div>
-          <label class="sw">
-            <input type="checkbox" id="autoScanToggle" checked onchange="paparToast(this.checked ? 'Auto Scan ON' : 'Auto Scan OFF')">
-            <span class="sl"></span>
-          </label>
         </div>
       </div>
 
-      <div class="pills">
-        <div class="pill active" onclick="tapisSignal('ALL', this)">SEMUA</div>
-        <div class="pill" onclick="tapisSignal('SWING', this)">SWING</div>
-        <div class="pill" onclick="tapisSignal('SCALPING', this)">SCALPING</div>
-        <div class="pill" onclick="tapisSignal('GOLD_BTC', this)">GOLD & BTC</div>
-      </div>
-
-      <div class="sec"><span>SIGNAL AKTIF</span><span id="riskHeaderNote">MODAL $550 · TARGET $50/HARI</span></div>
-      <div id="activeList"><div style="text-align:center; padding:25px; color:var(--mut); font-size:12px;">Menarik signal dari server...</div></div>
-    </div>
-
-    <!-- TAB 2: HISTORY -->
-    <div id="tab-history" class="pane">
-      <div class="sec"><span>REKOD SIGNAL SELESAI / DISEMBUNYI</span></div>
-      <div id="historyList">
-        <div style="text-align:center; padding:25px; background:var(--card); border-radius:14px; color:var(--mut); font-size:12px;">Tiada rekod signal selesai lagi.</div>
-      </div>
-    </div>
-
-    <!-- TAB 3: SETTINGS (JADUAL LOT TERBAIK MENGIKUT PAIR DINAMIK) -->
-    <div id="tab-settings" class="pane">
-      <div class="sec"><span>SAMBUNGAN SERVER & TETAPAN MODAL</span></div>
-      <div class="grp">
-        <label style="font-size:11px; color:var(--mut);">URL Web App Apps Script (/exec)</label>
-        <input type="text" id="inExecUrl" class="inp">
-        <label style="font-size:11px; color:var(--mut);">Modal Akaun Semasa (USD)</label>
-        <input type="number" id="inModal" class="inp" value="550" oninput="kemasKiniLangsung()">
-        <label style="font-size:11px; color:var(--mut);">Sasaran Untung Harian (USD)</label>
-        <input type="number" id="inTarget" class="inp" value="50" oninput="kemasKiniLangsung()">
-        <label style="font-size:11px; color:var(--mut);">Risiko Per Entry (%)</label>
-        <input type="number" step="0.1" id="inRisk" class="inp" value="3.3" oninput="kemasKiniLangsung()">
-
-        <div id="pelanBox" style="background:#11151d; border:1px solid rgba(240,185,11,.35); border-radius:9px; padding:10px; margin-bottom:11px; font-size:11px; color:var(--txt);">
-          Gold: <strong style="color:var(--gold);">0.04 lot</strong> · GBP/AUD: <strong style="color:var(--gold);">0.08 lot</strong> · Cross: <strong style="color:var(--gold);">0.10 lot</strong> · BTC: <strong style="color:var(--gold);">0.01 lot</strong>
+      <!-- Summary Counter & Sound Filter Toggle -->
+      <div class="summary-strip">
+        <div class="summary-counts" id="summaryCounts">
+          <span class="count-wajib">🔥 0 Wajib Masuk</span>
+          <span style="color:#475569;">|</span>
+          <span class="count-pilihan">⚠️ 0 Pilihan</span>
         </div>
-
-        <button type="button" class="btn-sv" onclick="simpanTetapan()">SIMPAN & SAMBUNG SERVER</button>
+        <label class="sound-toggle">
+          <input type="checkbox" id="wajibSoundOnly" checked>
+          <span>Bunyi Wajib Sahaja</span>
+        </label>
       </div>
 
-      <div class="sec"><span>1. JADUAL SAIZ LOT TERBAIK MENGIKUT PAIR (MODAL $<span id="tblModalTitle">550</span> USD)</span></div>
-      <div class="grp">
-        <table class="tbl">
+      <!-- Quick Filter Bar -->
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="setFilter('ALL', this)">Semua Setup</button>
+        <button class="filter-btn" onclick="setFilter('WAJIB', this)">🔥 Wajib Masuk</button>
+        <button class="filter-btn" onclick="setFilter('SCALP', this)">⚡ Pantas (Scalp)</button>
+        <button class="filter-btn" onclick="setFilter('PILIHAN', this)">⚠️ Pilihan / Hati-Hati</button>
+      </div>
+
+      <!-- Signal Cards List -->
+      <div id="signalsContainer"></div>
+    </section>
+
+    <!-- TAB 2: LOT & SCHEDULE -->
+    <section id="tab-lots" class="tab-section">
+      <div class="table-card">
+        <div class="section-title">
+          <span>Jadual Lot Dinamik (Modal: $<span id="lotCapLabel">550</span>)</span>
+          <span style="font-size:11px; color:var(--accent-emerald);">Valetax Standard</span>
+        </div>
+        <table>
           <thead>
             <tr>
-              <th>Kategori Pair</th>
-              <th>Saiz Lot Terbaik</th>
-              <th>Nilai Per 1 Pip</th>
-              <th>Untung TP1 (+35 Pips)</th>
-              <th>Rugi Purata SL (-45 Pips)</th>
-              <th>% Risiko Modal</th>
+              <th>Instrumen</th>
+              <th>Lot Asas ($550)</th>
+              <th>Lot Semasa</th>
+              <th>Kategori</th>
             </tr>
           </thead>
-          <tbody id="pelanTbody"></tbody>
+          <tbody id="lotTableBody"></tbody>
         </table>
       </div>
-    </div>
 
-    <!-- TAB 4: LOGS -->
-    <div id="tab-logs" class="pane">
-      <div class="sec"><span>LOG AKTIVITI & SYNC SERVER</span><span style="cursor:pointer;color:var(--gold)" onclick="clearLogs()">CLEAR</span></div>
-      <div id="logsList"></div>
-    </div>
+      <div class="table-card">
+        <div class="section-title"><span>Panduan Kod Warna &amp; Keutamaan</span></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Setup Enjin</th>
+              <th>Lencana Status</th>
+              <th>Tindakan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:#34d399; font-weight:700;">MAJOR SWING</td>
+              <td>🔥 WAJIB MASUK (A+)</td>
+              <td>D1/H4 risiko rendah; kejar TP1/TP2.</td>
+            </tr>
+            <tr>
+              <td style="color:#fbbf24; font-weight:700;">SWING Trend</td>
+              <td>✅ WAJIB MASUK</td>
+              <td>H4/H1 trend kukuh; teras $50/hari.</td>
+            </tr>
+            <tr>
+              <td style="color:#22d3ee; font-weight:700;">SCALPING</td>
+              <td>⚡ PANTAS (SCALP)</td>
+              <td>M15/M5 pantas; kunci BE+ bila TP1 hit.</td>
+            </tr>
+            <tr>
+              <td style="color:#fb923c; font-weight:700;">SWING Reversal</td>
+              <td>⚠️ PILIHAN / HATI-HATI</td>
+              <td>Lawan arus ([REE]/[RME]); tunggu sah.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-    <!-- TAB 5: JOURNAL -->
-    <div id="tab-journal" class="pane">
-      <div class="sec"><span>REKOD JOURNAL DAGANGAN</span></div>
-      <div class="grp">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div>
-            <label style="font-size:10px; color:var(--mut);">Pilih Pair</label>
-            <select id="jPair" class="inp" onchange="autoSetJournalLot()">
-              <option value="EURJPY">EURJPY</option>
-              <option value="GBPJPY">GBPJPY</option>
-              <option value="USDJPY">USDJPY</option>
-              <option value="CADJPY">CADJPY</option>
-              <option value="AUDUSD">AUDUSD</option>
-              <option value="EURUSD">EURUSD</option>
-              <option value="GBPUSD">GBPUSD</option>
-              <option value="GBPAUD">GBPAUD</option>
-              <option value="EURAUD">EURAUD</option>
-              <option value="AUDJPY">AUDJPY</option>
-              <option value="EURGBP">EURGBP</option>
-              <option value="USDCAD">USDCAD</option>
-              <option value="USDCHF">USDCHF</option>
-              <option value="NZDUSD">NZDUSD</option>
-              <option value="XAUUSD">XAUUSD</option>
-              <option value="BTCUSD">BTCUSD</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:10px; color:var(--mut);">Mod & Arah</label>
-            <select id="jMode" class="inp">
-              <option value="SWING BUY">SWING BUY</option>
-              <option value="SWING SELL">SWING SELL</option>
-              <option value="SCALP BUY">SCALP BUY</option>
-              <option value="SCALP SELL">SCALP SELL</option>
-              <option value="MAJOR BUY">MAJOR BUY</option>
-              <option value="MAJOR SELL">MAJOR SELL</option>
-            </select>
-          </div>
+    <!-- TAB 3: JOURNAL -->
+    <section id="tab-journal" class="tab-section">
+      <div class="table-card">
+        <div class="section-title">
+          <span>Rekod Dagangan (15 Pair)</span>
+          <button onclick="exportJournalCSV()" class="btn-card primary" style="flex:none; padding:5px 10px;">📥 Eksport CSV</button>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div>
-            <label style="font-size:10px; color:var(--mut);">Saiz Lot</label>
-            <input type="number" step="0.01" id="jLot" class="inp" value="0.10">
-          </div>
-          <div>
-            <label style="font-size:10px; color:var(--mut);">PnL USD (cth: 23.45 / -18)</label>
-            <input type="number" step="0.01" id="jPnl" class="inp" placeholder="23.45">
-          </div>
+        <div class="form-grid">
+          <select id="jPair" class="input-ctrl">
+            <option value="XAUUSD">XAUUSD (GOLD)</option>
+            <option value="GBPUSD">GBPUSD</option>
+            <option value="AUDUSD">AUDUSD</option>
+            <option value="EURUSD">EURUSD</option>
+            <option value="USDJPY">USDJPY</option>
+            <option value="EURJPY">EURJPY</option>
+            <option value="GBPJPY">GBPJPY</option>
+            <option value="CADJPY">CADJPY</option>
+            <option value="AUDJPY">AUDJPY</option>
+            <option value="GBPAUD">GBPAUD</option>
+            <option value="EURAUD">EURAUD</option>
+            <option value="USDCAD">USDCAD</option>
+            <option value="USDCHF">USDCHF</option>
+            <option value="NZDUSD">NZDUSD</option>
+            <option value="BTCUSD">BTCUSD</option>
+          </select>
+          <select id="jDir" class="input-ctrl">
+            <option value="BUY">BUY</option>
+            <option value="SELL">SELL</option>
+          </select>
+          <input type="number" id="jLot" class="input-ctrl" placeholder="Lot (cth: 0.04)" step="0.01">
+          <input type="number" id="jPnl" class="input-ctrl" placeholder="Profit/Loss ($)" step="0.01">
         </div>
-        <label style="font-size:10px; color:var(--mut);">Nota Dagangan (Tulis catatan anda)</label>
-        <textarea id="jNote" class="inp" rows="2" placeholder="Contoh: Reentry H1 + CSM M15, tutup 50% di TP1 & BE+"></textarea>
+        <input type="text" id="jNote" class="input-ctrl" placeholder="Nota setup (cth: Major Swing H4 / Reentry MHV)">
+        <button class="btn-submit" onclick="addJournalEntry()">+ Simpan Rekod Trade</button>
 
-        <button type="button" class="btn-sv" onclick="tambahJournal()">SIMPAN REKOD JOURNAL</button>
-        <button type="button" class="btn-ex" onclick="exportJournalExcel()">📥 Simpan ke Excel (CSV)</button>
+        <div id="journalList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS & CALENDAR -->
+    <section id="tab-settings" class="tab-section">
+      <div class="table-card">
+        <div class="section-title"><span>Sambungan Google Apps Script (/exec)</span></div>
+        <input type="text" id="gasUrlInput" class="input-ctrl" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:8px;">
+        <div style="display:flex; gap:8px;">
+          <button class="btn-card primary" onclick="saveGasUrl()">Simpan &amp; Sync</button>
+          <button class="btn-card" onclick="simulateNewSignal()">🔔 Uji Notifikasi Baru</button>
+        </div>
       </div>
 
-      <div class="sec"><span>SENARAI REKOD JOURNAL</span><span id="jTotalCnt">0 rekod</span></div>
-      <div id="journalList"></div>
-    </div>
-  </div>
+      <div class="table-card">
+        <div class="section-title"><span>Kalendar Ekonomi Utama Hari Ini</span></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Masa (MYT)</th>
+              <th>Mata Wang</th>
+              <th>Impak</th>
+              <th>Acara</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>20:30</td>
+              <td><strong>USD</strong></td>
+              <td style="color:#f87171; font-weight:700;">HIGH</td>
+              <td>Core PCE / Initial Jobless Claims</td>
+            </tr>
+            <tr>
+              <td>22:00</td>
+              <td><strong>USD</strong></td>
+              <td style="color:#f87171; font-weight:700;">HIGH</td>
+              <td>ISM Manufacturing PMI</td>
+            </tr>
+            <tr>
+              <td>02:00</td>
+              <td><strong>USD</strong></td>
+              <td style="color:#fbbf24; font-weight:700;">MED</td>
+              <td>FOMC Member Speech</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-  <!-- 5 TAB NAVIGASI BAWAH ASAL -->
-  <div class="nav">
-    <div class="n-it active" onclick="bukaTab('signals', this)"><div>📉</div><div>Signals</div></div>
-    <div class="n-it" onclick="bukaTab('history', this)"><div>🕒</div><div>History</div></div>
-    <div class="n-it" onclick="bukaTab('settings', this)"><div>⚙️</div><div>Settings</div></div>
-    <div class="n-it" onclick="bukaTab('logs', this)"><div>✈️</div><div>Logs</div></div>
-    <div class="n-it" onclick="bukaTab('journal', this)"><div>📒</div><div>Journal</div></div>
-  </div>
+  </main>
 
-  <script>
-    const DEFAULT_EXEC = "https://script.google.com/macros/s/AKfycbyue2BDNmvg_B76coonb0E5Elq7Sk2zKWOJlo7elN_G5oJvlbbaYhH8IpEWKp6XhvQ/exec";
-    let _semuaSignal = [];
-    let _penapis = 'ALL';
-    let _openCharts = {};
-    let _hiddenList = JSON.parse(localStorage.getItem('bbma_hidden_list') || '[]');
-    let _journals = JSON.parse(localStorage.getItem('bbma_journals') || '[]');
-    let _logs = [];
+  <!-- Raised Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('signals', this)">
+      <span class="nav-icon">📡</span>
+      <span>Signal</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('lots', this)">
+      <span class="nav-icon">⚖️</span>
+      <span>Jadual Lot</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('journal', this)">
+      <span class="nav-icon">📒</span>
+      <span>Jurnal</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('settings', this)">
+      <span class="nav-icon">⚙️</span>
+      <span>Tetapan</span>
+    </button>
+  </nav>
 
-    function getModalSemasa() {
-      const el = document.getElementById('inModal');
-      const v = el ? parseFloat(el.value) : NaN;
-      return (!isNaN(v) && v > 0) ? v : (parseFloat(localStorage.getItem('bbma_modal')) || 550);
+<script>
+  // Base Lot Schedule calibrated to $550 USD Valetax Standard
+  const BASE_CAPITAL = 550;
+  const BASE_LOTS = {
+    XAUUSD: 0.04,
+    GBPUSD: 0.08,
+    AUDUSD: 0.08,
+    EURJPY: 0.10,
+    USDJPY: 0.10,
+    CADJPY: 0.10,
+    GBPAUD: 0.10,
+    EURAUD: 0.10,
+    USDCAD: 0.10,
+    EURUSD: 0.08,
+    GBPJPY: 0.10,
+    AUDJPY: 0.10,
+    USDCHF: 0.08,
+    NZDUSD: 0.08,
+    BTCUSD: 0.01
+  };
+
+  let currentFilter = 'ALL';
+  let knownSignalIds = new Set();
+  let signalsData = [
+    {
+      id: 'SIG-101',
+      pair: 'XAUUSD',
+      direction: 'BUY',
+      setupType: 'MAJOR SWING',
+      isReversal: false,
+      tf: 'D1 / H4',
+      pattern: 'Reentry CSAK + Fibo Musang',
+      entry: '2642.50',
+      sl: '2634.00',
+      tp1: '2655.00',
+      tp2: '2672.00',
+      time: 'Baru sebentar tadi'
+    },
+    {
+      id: 'SIG-102',
+      pair: 'GBPJPY',
+      direction: 'SELL',
+      setupType: 'SWING',
+      isReversal: false,
+      tf: 'H4 / H1',
+      pattern: 'MHV + CSM Kukuh',
+      entry: '194.85',
+      sl: '195.30',
+      tp1: '194.20',
+      tp2: '193.50',
+      time: '12 minit lalu'
+    },
+    {
+      id: 'SIG-103',
+      pair: 'EURJPY',
+      direction: 'BUY',
+      setupType: 'SCALPING',
+      isReversal: false,
+      tf: 'M15 / M5',
+      pattern: 'Sniper Pullback H1 CSM',
+      entry: '161.40',
+      sl: '161.18',
+      tp1: '161.65',
+      tp2: '161.90',
+      time: '24 minit lalu'
+    },
+    {
+      id: 'SIG-104',
+      pair: 'GBPUSD',
+      direction: 'SELL',
+      setupType: 'SWING',
+      isReversal: true,
+      tf: 'H4 / H1',
+      pattern: '[REE] Extrem + TP Wajib',
+      entry: '1.2680',
+      sl: '1.2715',
+      tp1: '1.2630',
+      tp2: '1.2580',
+      time: '38 minit lalu'
+    }
+  ];
+
+  signalsData.forEach(s => knownSignalIds.add(s.id));
+
+  // Classify setup into the 4 color-coded tiers
+  function classifySetup(sig) {
+    const rawType = (sig.setupType || sig.type || '').toUpperCase();
+    const isRev = Boolean(sig.isReversal) || rawType.includes('REVERSAL') || (sig.pattern || '').includes('[REE]') || (sig.pattern || '').includes('[RME]');
+
+    if (isRev) {
+      return {
+        key: 'PILIHAN',
+        cardClass: 'type-reversal',
+        badgeClass: 'badge-reversal',
+        badgeText: '⚠️ PILIHAN / HATI-HATI',
+        shortLabel: 'PILIHAN',
+        isWajib: false,
+        advice: 'Setup lawan arus ([REE]/[RME]); tidak wajib masuk — tunggu struktur H1/H4 cantik atau candle pengesahan.'
+      };
     }
 
-    function getRiskSemasa() {
-      const el = document.getElementById('inRisk');
-      const v = el ? parseFloat(el.value) : NaN;
-      return (!isNaN(v) && v > 0) ? v : (parseFloat(localStorage.getItem('bbma_risk')) || 3.3);
+    if (rawType.includes('MAJOR')) {
+      return {
+        key: 'WAJIB',
+        cardClass: 'type-major',
+        badgeClass: 'badge-major',
+        badgeText: '🔥 WAJIB MASUK (A+)',
+        shortLabel: 'WAJIB MASUK (A+)',
+        isWajib: true,
+        advice: 'Setup paling kuat & berjarak jauh (D1/H4), risiko rendah, potensi tinggi capai TP1/TP2.'
+      };
     }
 
-    function getTargetSemasa() {
-      const el = document.getElementById('inTarget');
-      const v = el ? parseFloat(el.value) : NaN;
-      return (!isNaN(v) && v > 0) ? v : (parseFloat(localStorage.getItem('bbma_target')) || 50);
+    if (rawType.includes('SCALP')) {
+      return {
+        key: 'SCALP',
+        cardClass: 'type-scalp',
+        badgeClass: 'badge-scalp',
+        badgeText: '⚡ PANTAS (SCALP)',
+        shortLabel: 'PANTAS (SCALP)',
+        isWajib: false,
+        advice: 'Setup cepat M15/M5; masuk bila sempat pantau skrin & terus kunci BE+ bila TP1 hit.'
+      };
     }
 
-    /* Nisbah Lot Mengikut Jadual Pair Terbaik (Asas Modal $550) */
-    function kiraLotPairTerbaik(pairName, modalAktif) {
-      const m = modalAktif || getModalSemasa();
-      const nisbah = m / 550;
-      const p = String(pairName || '').toUpperCase();
+    return {
+      key: 'WAJIB',
+      cardClass: 'type-swing',
+      badgeClass: 'badge-swing',
+      badgeText: '✅ WAJIB MASUK',
+      shortLabel: 'WAJIB MASUK',
+      isWajib: true,
+      advice: 'Trend & reentry kukuh H4/H1; teras utama untuk kumpul $50 sehari dengan selamat.'
+    };
+  }
 
-      if (p.includes('XAU') || p.includes('GOLD')) {
-        return Math.max(0.01, Math.round(0.04 * nisbah * 100) / 100).toFixed(2);
-      }
-      if (p.includes('BTC')) {
-        return Math.max(0.01, Math.round(0.01 * nisbah * 100) / 100).toFixed(2);
-      }
-      if (p === 'GBPUSD' || p === 'AUDUSD' || p === 'EURUSD' || p === 'NZDUSD') {
-        return Math.max(0.01, Math.round(0.08 * nisbah * 100) / 100).toFixed(2);
-      }
-      /* Pair Cross: EURJPY, USDJPY, CADJPY, GBPAUD, EURAUD, USDCAD, dll. */
-      return Math.max(0.01, Math.round(0.10 * nisbah * 100) / 100).toFixed(2);
+  // Dynamic Lot Calculation
+  function getDynamicLot(pair) {
+    const cap = parseFloat(document.getElementById('capitalInput').value) || BASE_CAPITAL;
+    const base = BASE_LOTS[pair] || 0.05;
+    const scaled = (base * (cap / BASE_CAPITAL));
+    return Math.max(0.01, Math.round(scaled * 100) / 100).toFixed(2);
+  }
+
+  function onCapitalChange() {
+    const cap = parseFloat(document.getElementById('capitalInput').value) || BASE_CAPITAL;
+    localStorage.setItem('bbma_capital', cap);
+    const target = (cap * (50 / 550)).toFixed(2);
+    document.getElementById('dailyTargetVal').textContent = '$' + target;
+    document.getElementById('lotCapLabel').textContent = cap;
+    renderSignals();
+    renderLotTable();
+  }
+
+  function setFilter(filterKey, btnEl) {
+    currentFilter = filterKey;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    renderSignals();
+  }
+
+  function renderSignals() {
+    const container = document.getElementById('signalsContainer');
+    let wajibCount = 0;
+    let pilihanCount = 0;
+
+    signalsData.forEach(sig => {
+      const meta = classifySetup(sig);
+      if (meta.isWajib) wajibCount++;
+      else pilihanCount++;
+    });
+
+    document.getElementById('summaryCounts').innerHTML = `
+      <span class="count-wajib">🔥 ${wajibCount} Wajib Masuk</span>
+      <span style="color:#475569;">|</span>
+      <span class="count-pilihan">⚠️ ${pilihanCount} Pilihan / Scalp</span>
+    `;
+
+    const filtered = signalsData.filter(sig => {
+      if (currentFilter === 'ALL') return true;
+      const meta = classifySetup(sig);
+      return meta.key === currentFilter;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="table-card" style="text-align:center; color:var(--text-muted); padding:24px;">Tiada signal untuk kategori tapisan ini buat masa sekarang.</div>`;
+      return;
     }
 
-    function autoSetJournalLot() {
-      const pair = document.getElementById('jPair').value;
-      document.getElementById('jLot').value = kiraLotPairTerbaik(pair, getModalSemasa());
-    }
+    container.innerHTML = filtered.map((sig, idx) => {
+      const meta = classifySetup(sig);
+      const lot = getDynamicLot(sig.pair);
+      const isBuy = (sig.direction || '').toUpperCase() === 'BUY';
 
-    function tambahLog(msg) {
-      const masa = new Date().toLocaleTimeString('ms-MY');
-      _logs.unshift(`[${masa}] ${msg}`);
-      if (_logs.length > 30) _logs.pop();
-      document.getElementById('logsList').innerHTML = _logs.map(l => `<div class="log">${l}</div>`).join('');
-    }
+      return `
+        <div class="signal-card ${meta.cardClass}">
+          <div class="entry-status-banner">
+            <span class="status-badge-lg ${meta.badgeClass}">${meta.badgeText}</span>
+            <span class="setup-tf-tag">${sig.setupType} • ${sig.tf || 'H4/H1'}</span>
+          </div>
 
-    function clearLogs() {
-      _logs = [];
-      document.getElementById('logsList').innerHTML = '<div style="text-align:center;padding:20px;color:var(--mut);font-size:12px;">Log dikosongkan.</div>';
-    }
-
-    function bukaTab(nama, el) {
-      document.querySelectorAll('.pane').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.n-it').forEach(n => n.classList.remove('active'));
-      document.getElementById('tab-' + nama).classList.add('active');
-      el.classList.add('active');
-      if (nama === 'journal') { autoSetJournalLot(); lukisJournal(); }
-      if (nama === 'settings') kemasKiniLangsung();
-      if (nama === 'history') lukisHistory();
-      if (nama === 'signals') lukisSignal();
-    }
-
-    function paparToast(teks) {
-      const t = document.getElementById('toast');
-      t.innerText = teks;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2200);
-    }
-
-    function salinHarga(teks) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(teks).catch(() => {});
-      }
-      paparToast("Disalin: " + teks);
-    }
-
-    function togolNews() {
-      const box = document.getElementById('newsDropBox');
-      const btn = document.getElementById('btnNewsToggle');
-      if (box.classList.contains('open')) {
-        box.classList.remove('open');
-        box.innerHTML = '';
-        btn.innerText = '📅 Kalendar';
-      } else {
-        box.classList.add('open');
-        btn.innerText = '✕ Tutup';
-        const cfg = encodeURIComponent(JSON.stringify({
-          colorTheme: "dark",
-          isTransparent: false,
-          width: "100%",
-          height: "320",
-          locale: "en",
-          importanceFilter: "0,1",
-          countryFilter: "us,eu,gb,jp,au,ca,ch,nz"
-        }));
-        box.innerHTML = `<iframe src="https://www.tradingview-widget.com/embed-widget/events/?locale=en#${cfg}" style="width:100%;height:100%;border:none;"></iframe>`;
-      }
-    }
-
-    function togolGrafAtas() {
-      const box = document.getElementById('grafAtasBox');
-      const btn = document.getElementById('btnGrafAtas');
-      if (box.classList.contains('open')) {
-        box.classList.remove('open');
-        box.innerHTML = '';
-        btn.innerText = '📈 Graf';
-      } else {
-        box.classList.add('open');
-        btn.innerText = '✕ Tutup';
-        kemasKiniGrafAtas();
-      }
-    }
-
-    function kemasKiniGrafAtas() {
-      const box = document.getElementById('grafAtasBox');
-      if (!box.classList.contains('open')) return;
-      const sym = document.getElementById('lcPair').value;
-      const tf = document.getElementById('lcTf').value;
-      const src = `https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(sym)}&interval=${tf}&theme=dark&style=1&timezone=Asia%2FKuala_Lumpur&studies=BB%40tv-basicstudies&hide_side_toolbar=1`;
-      box.innerHTML = `<iframe src="${src}" style="width:100%;height:100%;border:none;"></iframe>`;
-    }
-
-    function togolGrafKad(sigNum, pairName, modeLabel) {
-      const box = document.getElementById('tv-card-' + sigNum);
-      const btn = document.getElementById('btn-tv-' + sigNum);
-      if (!box || !btn) return;
-
-      if (box.classList.contains('open')) {
-        box.classList.remove('open');
-        box.innerHTML = '';
-        btn.innerText = '📈 Buka Chart ' + pairName;
-        delete _openCharts[sigNum];
-      } else {
-        const tvSym = pairName === 'BTCUSD' ? 'BINANCE:BTCUSDT' : 'OANDA:' + pairName;
-        const tvTf = String(modeLabel || '').toUpperCase().includes('SCALP') ? '15' : '60';
-        const tvSrc = `https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tvSym)}&interval=${tvTf}&theme=dark&style=1&timezone=Asia%2FKuala_Lumpur&studies=BB%40tv-basicstudies&hide_top_toolbar=0&hide_side_toolbar=1`;
-        box.classList.add('open');
-        box.innerHTML = `<iframe src="${tvSrc}" style="width:100%;height:100%;border:none;"></iframe>`;
-        btn.innerText = '✕ Tutup Chart';
-        _openCharts[sigNum] = true;
-      }
-    }
-
-    function binaJadualPairTerbaik(modalAktif) {
-      document.getElementById('tblModalTitle').innerText = modalAktif;
-      const nisbah = modalAktif / 550;
-
-      const lotGold = Math.max(0.01, Math.round(0.04 * nisbah * 100) / 100);
-      const valGold = lotGold * 10;
-      const tpGold = valGold * 35;
-      const slGold = valGold * 45;
-      const pctGold = ((slGold / modalAktif) * 100).toFixed(1);
-
-      const lotMaj = Math.max(0.01, Math.round(0.08 * nisbah * 100) / 100);
-      const valMaj = lotMaj * 10;
-      const tpMaj = valMaj * 35;
-      const slMaj = valMaj * 45;
-      const pctMaj = ((slMaj / modalAktif) * 100).toFixed(1);
-
-      const lotCross = Math.max(0.01, Math.round(0.10 * nisbah * 100) / 100);
-      const valCross = lotCross * 6.7;
-      const tpCross = valCross * 35;
-      const slCross = valCross * 45;
-      const pctCross = ((slCross / modalAktif) * 100).toFixed(1);
-
-      const lotBtc = Math.max(0.01, Math.round(0.01 * nisbah * 100) / 100);
-      const valBtc = lotBtc * 1;
-      const tpBtc = valBtc * 1500;
-      const slBtc = valBtc * 1500;
-      const pctBtc = ((slBtc / modalAktif) * 100).toFixed(1);
-
-      document.getElementById('pelanBox').innerHTML =
-        `Gold: <strong style="color:var(--gold);">${lotGold.toFixed(2)} lot</strong> · GBP/AUD: <strong style="color:var(--gold);">${lotMaj.toFixed(2)} lot</strong> · Cross: <strong style="color:var(--gold);">${lotCross.toFixed(2)} lot</strong> · BTC: <strong style="color:var(--gold);">${lotBtc.toFixed(2)} lot</strong>`;
-
-      document.getElementById('pelanTbody').innerHTML = `
-        <tr>
-          <td><strong>XAUUSD (GOLD)</strong></td>
-          <td style="color:var(--gold);font-weight:800;">${lotGold.toFixed(2)} lot</td>
-          <td>$${valGold.toFixed(2)} / pip</td>
-          <td style="color:var(--grn);">+$${tpGold.toFixed(2)}</td>
-          <td style="color:#fca5a5;">-$${slGold.toFixed(2)}</td>
-          <td><strong style="color:var(--grn);">${pctGold}%</strong> (Sangat Selamat)</td>
-        </tr>
-        <tr>
-          <td><strong>GBPUSD & AUDUSD</strong></td>
-          <td style="color:var(--gold);font-weight:800;">${lotMaj.toFixed(2)} lot</td>
-          <td>$${valMaj.toFixed(2)} / pip</td>
-          <td style="color:var(--grn);">+$${tpMaj.toFixed(2)}</td>
-          <td style="color:#fca5a5;">-$${slMaj.toFixed(2)}</td>
-          <td>${pctMaj}%</td>
-        </tr>
-        <tr>
-          <td><strong>Pair Cross</strong><br><span style="font-size:9px;color:var(--mut);">(EURJPY, USDJPY, CADJPY, GBPAUD, EURAUD, USDCAD)</span></td>
-          <td style="color:var(--gold);font-weight:800;">${lotCross.toFixed(2)} lot</td>
-          <td>~$${valCross.toFixed(2)} / pip</td>
-          <td style="color:var(--grn);">+$${tpCross.toFixed(2)}</td>
-          <td style="color:#fca5a5;">-$${slCross.toFixed(2)}</td>
-          <td>${pctCross}%</td>
-        </tr>
-        <tr>
-          <td><strong>BTCUSD</strong></td>
-          <td style="color:var(--gold);font-weight:800;">${lotBtc.toFixed(2)} lot</td>
-          <td>$${valBtc.toFixed(2)} / point</td>
-          <td style="color:var(--grn);">+$${tpBtc.toFixed(2)} (+1500 pts)</td>
-          <td style="color:#fca5a5;">-$${slBtc.toFixed(2)} (-1500 pts)</td>
-          <td>${pctBtc}%</td>
-        </tr>
-      `;
-    }
-
-    function kemasKiniLangsung() {
-      const modal = getModalSemasa();
-      const target = getTargetSemasa();
-
-      document.getElementById('riskHeaderNote').innerText = `MODAL $${modal} · TARGET $${target}/HARI`;
-      autoSetJournalLot();
-
-      const pnl = _journals.reduce((acc, item) => acc + (parseFloat(item.pnl) || 0), 0);
-      const ekuiti = modal + pnl;
-      const pct = Math.min(100, Math.max(0, Math.round((pnl / target) * 100)));
-      document.getElementById('ekuitiDisp').innerText = ekuiti.toFixed(2);
-      document.getElementById('progFill').style.width = pct + "%";
-      document.getElementById('progLabel').innerText = `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} / $${target.toFixed(2)} (${pct}%)`;
-
-      binaJadualPairTerbaik(modal);
-      lukisSignal();
-    }
-
-    function tapisSignal(jenis, el) {
-      _penapis = jenis;
-      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-      if (el) el.classList.add('active');
-      lukisSignal();
-    }
-
-    function sembunyiSignal(sigNum) {
-      const item = _semuaSignal.find(x => x.sigNum === sigNum);
-      if (item && !_hiddenList.some(h => h.sigNum === sigNum)) {
-        _hiddenList.unshift(item);
-        localStorage.setItem('bbma_hidden_list', JSON.stringify(_hiddenList));
-      }
-      delete _openCharts[sigNum];
-      lukisSignal();
-      paparToast("Signal #" + sigNum + " dipindahkan ke History");
-    }
-
-    function fmtPrice(val, dec) {
-      const n = parseFloat(val);
-      if (isNaN(n)) return "-";
-      return n.toFixed(dec || 5);
-    }
-
-    function lukisSignal() {
-      const hiddenNums = _hiddenList.map(h => h.sigNum);
-      let senarai = _semuaSignal.filter(s => !hiddenNums.includes(s.sigNum));
-      const lowOnly = document.getElementById('lowRiskToggle').checked;
-      const modalSemasa = getModalSemasa();
-
-      if (lowOnly) {
-        senarai = senarai.filter(s => s.isReversal === false);
-      }
-      if (_penapis === 'SWING') {
-        senarai = senarai.filter(s => String(s.modeLabel || '').toUpperCase().includes('SWING'));
-      } else if (_penapis === 'SCALPING') {
-        senarai = senarai.filter(s => String(s.modeLabel || '').toUpperCase().includes('SCALP'));
-      } else if (_penapis === 'GOLD_BTC') {
-        senarai = senarai.filter(s => s.pairName === 'XAUUSD' || s.pairName === 'BTCUSD');
-      }
-
-      document.getElementById('activeCount').innerText = senarai.length;
-
-      if (senarai.length === 0) {
-        document.getElementById('activeList').innerHTML =
-          `<div style="text-align:center; padding:28px 15px; background:var(--card); border-radius:14px; color:var(--mut); font-size:12px;">
-            Tiada signal aktif bagi kategori ini.
-          </div>`;
-        return;
-      }
-
-      document.getElementById('activeList').innerHTML = senarai.map(s => {
-        const isSell = String(s.direction).toUpperCase() === 'SELL';
-        const dec = s.dec || 5;
-        const entry = fmtPrice(s.brokerEntry || s.entryPrice, dec);
-        const sl = fmtPrice(s.slPrice, dec);
-        const tp1 = fmtPrice(s.tp1Price, dec);
-        const tp15 = fmtPrice(s.tp15Price, dec);
-        const tp2 = fmtPrice(s.tp2Price, dec);
-        const lot = kiraLotPairTerbaik(s.pairName, modalSemasa);
-        const riskTxt = s.isReversal ? 'MED RISK (REV)' : 'LOW RISK (TREND)';
-        const riskCls = s.isReversal ? 'r-med' : 'r-low';
-
-        const isOpen = !!_openCharts[s.sigNum];
-        const tvSym = s.pairName === 'BTCUSD' ? 'BINANCE:BTCUSDT' : 'OANDA:' + s.pairName;
-        const tvTf = String(s.modeLabel || '').toUpperCase().includes('SCALP') ? '15' : '60';
-        const tvSrc = `https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tvSym)}&interval=${tvTf}&theme=dark&style=1&timezone=Asia%2FKuala_Lumpur&studies=BB%40tv-basicstudies&hide_top_toolbar=0&hide_side_toolbar=1`;
-
-        let statusTxt = `● #${s.sigNum} AKTIF • Spread: ${s.spreadPips || 0} pips`;
-        if (s.tp1Hit) statusTxt = `🔓 #${s.sigNum} TP1 HIT — Alih SL ke BE+`;
-        else if (s.beHit) statusTxt = `🛡️ #${s.sigNum} BE+ AKTIF`;
-
-        return `
-          <div class="card">
-            <div class="c-top">
-              <div>
-                <span class="c-pair">${s.pairName}</span>
-                <span class="c-dir ${isSell ? 'sell' : ''}">${s.modeLabel || 'SWING'} ${s.direction}</span>
-              </div>
-              <span class="r-bdg ${riskCls}">${riskTxt}</span>
+          <div class="signal-header">
+            <div class="pair-info">
+              <span class="pair-name">${sig.pair}</span>
+              <span class="dir-badge ${isBuy ? 'dir-buy' : 'dir-sell'}">${sig.direction}</span>
             </div>
-            <div class="grid">
-              <div class="box" onclick="salinHarga('${entry}')">
-                <div class="lbl"><span>Entry</span><span>Lot ${lot}</span></div>
-                <div class="val gld">${entry}</div>
-              </div>
-              <div class="box slb" onclick="salinHarga('${sl}')">
-                <div class="lbl"><span>Hard SL</span></div>
-                <div class="val">${sl}</div>
-              </div>
-              <div class="box" onclick="salinHarga('${tp1}')">
-                <div class="lbl"><span>TP1</span>${s.tp1Hit ? '<span style="color:var(--grn);font-weight:700;">Hit ✓</span>' : ''}</div>
-                <div class="val">${tp1}</div>
-              </div>
-              <div class="box" onclick="salinHarga('${tp2}')">
-                <div class="lbl"><span>TP2</span><span>TP1.5: ${tp15}</span></div>
-                <div class="val">${tp2}</div>
-              </div>
+            <div class="lot-pill">LOT: ${lot}</div>
+          </div>
+
+          <div style="font-size:11.5px; color:#e2e8f0; margin-bottom:8px; font-weight:600;">
+            📌 ${sig.pattern || 'BBMA Fibo Musang Setup'} <span style="color:var(--text-muted); font-weight:400;">(${sig.time || 'Aktif'})</span>
+          </div>
+
+          <div class="levels-grid">
+            <div class="level-box">
+              <span>ENTRY</span>
+              <strong>${sig.entry}</strong>
             </div>
-
-            <div class="lvl-strip">
-              <div class="lvl-pill ent" onclick="salinHarga('${entry}')"><span>ENTRY</span><span>${entry}</span></div>
-              <div class="lvl-pill tp" onclick="salinHarga('${tp1}')"><span>TP 1</span><span>${tp1}</span></div>
-              <div class="lvl-pill tp" onclick="salinHarga('${tp2}')"><span>TP 2</span><span>${tp2}</span></div>
+            <div class="level-box lvl-sl">
+              <span>STOP LOSS</span>
+              <strong>${sig.sl}</strong>
             </div>
-
-            <button type="button" id="btn-tv-${s.sigNum}" class="btn-card-tv" onclick="togolGrafKad(${s.sigNum}, '${s.pairName}', '${s.modeLabel || 'SWING'}')">
-              ${isOpen ? '✕ Tutup Chart' : '📈 Buka Chart ' + s.pairName}
-            </button>
-
-            <div id="tv-card-${s.sigNum}" class="mini-tv ${isOpen ? 'open' : ''}">
-              ${isOpen ? `<iframe src="${tvSrc}" style="width:100%;height:100%;border:none;"></iframe>` : ''}
+            <div class="level-box lvl-tp1">
+              <span>TP 1</span>
+              <strong>${sig.tp1}</strong>
             </div>
-
-            <div class="c-ft ${s.tp1Hit || s.beHit ? 'hit' : ''}">
-              <span>${statusTxt}</span>
-              <button type="button" class="btn-hide" onclick="sembunyiSignal(${s.sigNum})">Selesai</button>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function lukisHistory() {
-      if (_hiddenList.length === 0) {
-        document.getElementById('historyList').innerHTML =
-          '<div style="text-align:center; padding:25px; background:var(--card); border-radius:14px; color:var(--mut); font-size:12px;">Tiada rekod signal selesai lagi.</div>';
-        return;
-      }
-      document.getElementById('historyList').innerHTML = _hiddenList.map(s => `
-        <div class="log">
-          <strong>#${s.sigNum} ${s.pairName}</strong> (${s.modeLabel || 'SWING'} ${s.direction}) · Entry: ${fmtPrice(s.brokerEntry || s.entryPrice, s.dec)} · TP1: ${fmtPrice(s.tp1Price, s.dec)}
-        </div>`).join('');
-    }
-
-    function simpanTetapan() {
-      const url = document.getElementById('inExecUrl').value.trim() || DEFAULT_EXEC;
-      const modal = getModalSemasa();
-      const target = getTargetSemasa();
-      const risk = getRiskSemasa();
-
-      localStorage.setItem('bbma_exec_url', url);
-      localStorage.setItem('bbma_modal', modal);
-      localStorage.setItem('bbma_target', target);
-      localStorage.setItem('bbma_risk', risk);
-
-      _hiddenList = [];
-      localStorage.removeItem('bbma_hidden_list');
-
-      paparToast("Tetapan disimpan!");
-      kemasKiniLangsung();
-      muatData();
-    }
-
-    function tambahJournal() {
-      const pair = document.getElementById('jPair').value;
-      const mode = document.getElementById('jMode').value;
-      const lot = parseFloat(document.getElementById('jLot').value) || 0.08;
-      const pnl = parseFloat(document.getElementById('jPnl').value);
-      const note = document.getElementById('jNote').value.trim();
-
-      if (isNaN(pnl)) {
-        paparToast("Masukkan nilai PnL USD!");
-        return;
-      }
-      _journals.unshift({
-        id: Date.now(),
-        pair,
-        mode,
-        lot: lot.toFixed(2),
-        pnl,
-        note,
-        time: new Date().toLocaleString('ms-MY')
-      });
-      localStorage.setItem('bbma_journals', JSON.stringify(_journals));
-      document.getElementById('jPnl').value = '';
-      document.getElementById('jNote').value = '';
-      kemasKiniLangsung();
-      lukisJournal();
-      paparToast("Rekod journal disimpan!");
-    }
-
-    function padamJournal(idx) {
-      if (!confirm("Padam rekod journal ini?")) return;
-      _journals.splice(idx, 1);
-      localStorage.setItem('bbma_journals', JSON.stringify(_journals));
-      kemasKiniLangsung();
-      lukisJournal();
-      paparToast("Rekod dipadam!");
-    }
-
-    function exportJournalExcel() {
-      if (_journals.length === 0) {
-        paparToast("Tiada rekod untuk disimpan!");
-        return;
-      }
-      let csv = "Tarikh,Pair,Mod_Arah,Lot,PnL_USD,Nota\n";
-      _journals.forEach(j => {
-        const cleanNote = String(j.note || "").replace(/"/g, '""').replace(/\n/g, " ");
-        csv += `"${j.time}","${j.pair}","${j.mode || '-'}",${j.lot || '0.08'},${parseFloat(j.pnl).toFixed(2)},"${cleanNote}"\n`;
-      });
-      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `BBMA_Journal_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      paparToast("Fail Excel (CSV) dimuat turun!");
-    }
-
-    function lukisJournal() {
-      document.getElementById('jTotalCnt').innerText = _journals.length + " rekod";
-      if (_journals.length === 0) {
-        document.getElementById('journalList').innerHTML = '<div style="text-align:center;padding:20px;color:var(--mut);font-size:12px;">Belum ada rekod journal.</div>';
-        return;
-      }
-      document.getElementById('journalList').innerHTML = _journals.map((j, idx) => `
-        <div class="log" style="border-left-color:${j.pnl >= 0 ? 'var(--grn)' : '#ef4444'};">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div><strong>${j.pair}</strong> <span style="font-size:10px;color:var(--gold);">${j.mode || ''} · ${j.lot || '0.08'} lot</span></div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <strong style="color:${j.pnl >= 0 ? 'var(--grn)' : '#f87171'};">${j.pnl >= 0 ? '+' : ''}$${parseFloat(j.pnl).toFixed(2)}</strong>
-              <button type="button" class="btn-del" onclick="padamJournal(${idx})">Padam</button>
+            <div class="level-box lvl-tp2">
+              <span>TP 2</span>
+              <strong>${sig.tp2}</strong>
             </div>
           </div>
-          <div style="font-size:10px;color:var(--mut);margin-top:2px;">${j.time}</div>
-          ${j.note ? `<div style="margin-top:5px;padding:5px 8px;background:#11151d;border-radius:6px;color:#e5e7eb;">📝 ${j.note}</div>` : ''}
-        </div>`).join('');
+
+          <div class="action-advice">${meta.advice}</div>
+
+          <div class="card-actions">
+            <button class="btn-card" onclick="toggleChart('chart-${idx}', '${sig.pair}')">📊 Carta TV</button>
+            <button class="btn-card primary" onclick="copyLevels('${sig.pair}', '${sig.direction}', '${lot}', '${sig.entry}', '${sig.sl}', '${sig.tp1}')">📋 Salin Setup</button>
+          </div>
+
+          <div id="chart-${idx}" class="tv-chart-box"></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleChart(elId, pair) {
+    const box = document.getElementById(elId);
+    if (box.classList.contains('open')) {
+      box.classList.remove('open');
+      box.innerHTML = '';
+      return;
+    }
+    box.classList.add('open');
+    const tvSymbol = pair === 'BTCUSD' ? 'BINANCE:BTCUSDT' : 'OANDA:' + pair;
+    box.innerHTML = `<iframe src="https://s.tradingview.com/widgetembed/?symbol=${tvSymbol}&interval=60&theme=dark&style=1&timezone=Asia%2FKuala_Lumpur&hide_side_toolbar=1" width="100%" height="100%" frameborder="0"></iframe>`;
+  }
+
+  function copyLevels(pair, dir, lot, entry, sl, tp1) {
+    const txt = `${pair} ${dir} | Lot: ${lot} | Entry: ${entry} | SL: ${sl} | TP1: ${tp1}`;
+    if (navigator.clipboard) navigator.clipboard.writeText(txt);
+    showToast('📋 Setup Disalin', txt, '#10b981');
+  }
+
+  // Web Audio Ding + Smart Status Notification
+  function playDing(isWajib) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(isWajib ? 880 : 587.33, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(isWajib ? 1174.66 : 659.25, ctx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.45);
+    } catch (e) {}
+  }
+
+  function notifyNewSignal(sig) {
+    const meta = classifySetup(sig);
+    const wajibOnly = document.getElementById('wajibSoundOnly').checked;
+
+    if (!wajibOnly || meta.isWajib) {
+      playDing(meta.isWajib);
     }
 
-    async function muatData() {
-      const baseUrl = localStorage.getItem('bbma_exec_url') || DEFAULT_EXEC;
-      document.getElementById('inExecUrl').value = baseUrl;
-      document.getElementById('scanSubTxt').innerText = "Menarik signal terkini...";
+    const borderColor = meta.isWajib ? '#10b981' : (meta.key === 'SCALP' ? '#06b6d4' : '#f97316');
+    showToast(
+      `🔔 SIGNAL BARU: ${meta.shortLabel}`,
+      `<strong>${sig.pair} (${sig.direction})</strong> — ${sig.setupType} [${sig.tf}] @ ${sig.entry}`,
+      borderColor
+    );
+  }
 
-      try {
-        const sep = baseUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${baseUrl}${sep}t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
-        const text = await res.text();
-        const data = JSON.parse(text);
+  function showToast(title, bodyHtml, borderColor) {
+    const toast = document.getElementById('signalToast');
+    document.getElementById('toastTitle').textContent = title;
+    document.getElementById('toastBody').innerHTML = bodyHtml;
+    toast.style.borderLeftColor = borderColor || '#10b981';
+    toast.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(hideToast, 6000);
+  }
 
-        _semuaSignal = Array.isArray(data.activeSetups) ? data.activeSetups : [];
-        document.getElementById('scanSubTxt').innerText = `Imbasan latar belakang automatik · ${data.updatedAt || 'Live'}`;
+  function hideToast() {
+    document.getElementById('signalToast').style.display = 'none';
+  }
 
-        if (data.newsAlert || data.nextNews) {
-          document.getElementById('newsTickerTxt').innerText = "⚠️ BERITA BERIMPAK TINGGI: " + (data.newsAlert || data.nextNews);
-        }
+  function simulateNewSignal() {
+    const samples = [
+      { pair: 'XAUUSD', direction: 'SELL', setupType: 'MAJOR SWING', isReversal: false, tf: 'D1 / H4', pattern: 'CSM + Reentry H4', entry: '2658.40', sl: '2666.00', tp1: '2644.00', tp2: '2628.00' },
+      { pair: 'AUDUSD', direction: 'BUY', setupType: 'SWING', isReversal: true, tf: 'H4 / H1', pattern: '[RME] Extrem + MHV', entry: '0.6240', sl: '0.6210', tp1: '0.6285', tp2: '0.6330' }
+    ];
+    const pick = samples[Math.floor(Math.random() * samples.length)];
+    const newSig = { ...pick, id: 'SIG-' + Date.now(), time: 'Baru masuk' };
+    signalsData.unshift(newSig);
+    knownSignalIds.add(newSig.id);
+    switchTab('signals', document.querySelector('.nav-btn'));
+    renderSignals();
+    notifyNewSignal(newSig);
+  }
 
-        tambahLog(`Berjaya sync ${_semuaSignal.length} signal (${data.version || 'V6.5'})`);
-        lukisSignal();
-      } catch (err) {
-        document.getElementById('scanSubTxt').innerText = "Ralat sambungan server";
-        tambahLog(`Ralat fetch: ${err.message}`);
-        document.getElementById('activeList').innerHTML =
-          `<div style="text-align:center; padding:22px 15px; background:var(--card); border-radius:14px; color:#fca5a5; font-size:12px;">
-            ⚠️ Gagal menarik data dari server (${err.message}).<br><br>
-            Pastikan Deployment Apps Script ditetapkan kepada <b>Who has access: Anyone</b>.
-          </div>`;
+  // Google Apps Script Sync (Fetch + JSONP Fallback for Safari)
+  function saveGasUrl() {
+    const url = document.getElementById('gasUrlInput').value.trim();
+    localStorage.setItem('bbma_gas_url', url);
+    syncSignals(true);
+  }
+
+  function syncSignals(manual = false) {
+    const url = localStorage.getItem('bbma_gas_url') || '';
+    if (!url) {
+      if (manual) showToast('ℹ️ Tiada URL Apps Script', 'Sila tampal URL /exec anda untuk sync signal langsung.', '#f59e0b');
+      return;
+    }
+
+    fetch(url)
+      .then(res => res.json())
+      .then(data => handleIncomingSignals(data))
+      .catch(() => {
+        // JSONP fallback for iOS Safari CORS quirks
+        const cbName = 'bbmaCb_' + Date.now();
+        window[cbName] = function(data) {
+          handleIncomingSignals(data);
+          delete window[cbName];
+        };
+        const s = document.createElement('script');
+        s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cbName;
+        s.onerror = () => {
+          document.getElementById('connDot').classList.add('offline');
+          document.getElementById('connText').textContent = 'Offline';
+        };
+        document.body.appendChild(s);
+      });
+  }
+
+  function handleIncomingSignals(payload) {
+    document.getElementById('connDot').classList.remove('offline');
+    document.getElementById('connText').textContent = 'Live Sync';
+    const list = Array.isArray(payload) ? payload : (payload.signals || []);
+    if (list.length === 0) return;
+
+    let newestUnseen = null;
+    list.forEach(item => {
+      const id = item.id || (item.pair + '_' + item.entry + '_' + item.direction);
+      if (!knownSignalIds.has(id)) {
+        knownSignalIds.add(id);
+        newestUnseen = item;
       }
+    });
+
+    signalsData = list;
+    renderSignals();
+    if (newestUnseen) notifyNewSignal(newestUnseen);
+  }
+
+  // Render Dynamic Lot Table
+  function renderLotTable() {
+    const tbody = document.getElementById('lotTableBody');
+    tbody.innerHTML = Object.keys(BASE_LOTS).map(pair => {
+      const cat = pair === 'XAUUSD' ? 'Gold' : (pair === 'BTCUSD' ? 'Crypto' : (['GBPUSD','AUDUSD','EURUSD','USDCHF','NZDUSD'].includes(pair) ? 'Major' : 'Cross'));
+      return `
+        <tr>
+          <td><strong>${pair}</strong></td>
+          <td>${BASE_LOTS[pair].toFixed(2)}</td>
+          <td style="color:var(--accent-emerald); font-weight:800;">${getDynamicLot(pair)}</td>
+          <td style="color:var(--text-muted);">${cat}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // Journal Logic
+  function getJournal() {
+    return JSON.parse(localStorage.getItem('bbma_journal_v65') || '[]');
+  }
+
+  function addJournalEntry() {
+    const pair = document.getElementById('jPair').value;
+    const dir = document.getElementById('jDir').value;
+    const lot = document.getElementById('jLot').value || getDynamicLot(pair);
+    const pnl = parseFloat(document.getElementById('jPnl').value) || 0;
+    const note = document.getElementById('jNote').value.trim();
+
+    const list = getJournal();
+    list.unshift({
+      id: Date.now(),
+      date: new Date().toLocaleDateString('ms-MY'),
+      pair, dir, lot, pnl, note
+    });
+    localStorage.setItem('bbma_journal_v65', JSON.stringify(list));
+    document.getElementById('jPnl').value = '';
+    document.getElementById('jNote').value = '';
+    renderJournal();
+  }
+
+  function deleteJournalEntry(id) {
+    const list = getJournal().filter(item => item.id !== id);
+    localStorage.setItem('bbma_journal_v65', JSON.stringify(list));
+    renderJournal();
+  }
+
+  function renderJournal() {
+    const list = getJournal();
+    const el = document.getElementById('journalList');
+    if (list.length === 0) {
+      el.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12px; padding:16px;">Belum ada rekod dagangan disimpan.</div>`;
+      return;
     }
+    el.innerHTML = list.map(item => `
+      <div class="journal-item">
+        <div>
+          <div style="font-size:13px; font-weight:800;">
+            ${item.pair} <span style="color:${item.dir==='BUY'?'#34d399':'#f87171'}">${item.dir}</span> (${item.lot} lot)
+          </div>
+          <div style="font-size:11px; color:var(--text-muted);">${item.date} • ${item.note || 'Tiada nota'}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <strong style="color:${item.pnl>=0?'#34d399':'#f87171'}; font-size:13px;">
+            ${item.pnl>=0?'+':''}$${item.pnl.toFixed(2)}
+          </strong>
+          <button class="btn-del" onclick="deleteJournalEntry(${item.id})">Padam</button>
+        </div>
+      </div>
+    `).join('');
+  }
 
-    window.onload = function() {
-      if (!localStorage.getItem('bbma_exec_url')) localStorage.setItem('bbma_exec_url', DEFAULT_EXEC);
-      if (!localStorage.getItem('bbma_modal')) localStorage.setItem('bbma_modal', '550');
-      if (!localStorage.getItem('bbma_target')) localStorage.setItem('bbma_target', '50');
-      if (!localStorage.getItem('bbma_risk')) localStorage.setItem('bbma_risk', '3.3');
+  function exportJournalCSV() {
+    const list = getJournal();
+    if (list.length === 0) {
+      showToast('⚠️ Jurnal Kosong', 'Tiada rekod untuk dieksport ke CSV.', '#f59e0b');
+      return;
+    }
+    let csv = 'Tarikh,Pair,Arah,Lot,PnL_USD,Nota\n';
+    list.forEach(r => {
+      csv += `"${r.date}","${r.pair}","${r.dir}","${r.lot}","${r.pnl}","${(r.note||'').replace(/"/g,'""')}"\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'BBMA_Journal_' + new Date().toISOString().slice(0,10) + '.csv';
+    link.click();
+  }
 
-      document.getElementById('inModal').value = localStorage.getItem('bbma_modal');
-      document.getElementById('inTarget').value = localStorage.getItem('bbma_target');
-      document.getElementById('inRisk').value = localStorage.getItem('bbma_risk');
+  // Navigation Tabs
+  function switchTab(tabId, btnEl) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+  }
 
-      kemasKiniLangsung();
-      muatData();
-      setInterval(() => {
-        if (document.getElementById('autoScanToggle').checked) muatData();
-      }, 30000);
-    };
-  </script>
+  // Init
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedCap = localStorage.getItem('bbma_capital');
+    if (savedCap) document.getElementById('capitalInput').value = savedCap;
+    const savedUrl = localStorage.getItem('bbma_gas_url');
+    if (savedUrl) document.getElementById('gasUrlInput').value = savedUrl;
+
+    onCapitalChange();
+    renderJournal();
+    syncSignals(false);
+    setInterval(() => syncSignals(false), 30000);
+  });
+</script>
 </body>
 </html>
