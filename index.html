@@ -62,7 +62,7 @@
 
     .sec { font-size:11px; font-weight:800; color:var(--mut); letter-spacing:.8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
 
-    /* Kad Signal Asal dengan Mini Chart TV Terbina Dalam */
+    /* Kad Signal Asal dengan Mini Chart TV Boleh Buka/Tutup */
     .card { background:var(--card); border:1px solid var(--bdr); border-radius:16px; padding:13px; margin-bottom:14px; }
     .c-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
     .c-pair { font-size:17px; font-weight:900; color:#fff; margin-right:6px; }
@@ -85,8 +85,10 @@
     .lvl-pill.ent { border-color:rgba(240,185,11,.45); color:var(--gold); }
     .lvl-pill.tp { border-color:rgba(16,185,129,.4); color:var(--grn); }
 
-    /* Mini Chart TV terbina dalam setiap kad */
-    .mini-tv { width:100%; height:225px; border-radius:10px; overflow:hidden; border:1px solid var(--bdr); background:#0d1015; margin-bottom:8px; }
+    /* Butang Buka/Tutup Graf dalam Kad Signal */
+    .btn-card-tv { width:100%; background:var(--gdim); border:1px solid rgba(240,185,11,.4); color:var(--gold); padding:8px; border-radius:9px; font-size:11px; font-weight:800; margin-bottom:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; }
+    .mini-tv { display:none; width:100%; height:235px; border-radius:10px; overflow:hidden; border:1px solid var(--bdr); background:#0d1015; margin-bottom:8px; }
+    .mini-tv.open { display:block; }
 
     .c-ft { background:#11151d; border:1px solid var(--bdr); border-radius:8px; padding:7px 10px; font-size:10px; display:flex; justify-content:space-between; color:var(--mut); align-items:center; }
     .c-ft.hit { background:var(--hit); color:var(--grn); font-weight:700; }
@@ -105,7 +107,7 @@
     .tbl th, .tbl td { border:1px solid var(--bdr); padding:7px 6px; text-align:left; }
     .tbl th { background:#11151d; color:var(--gold); font-weight:700; }
 
-    /* Bar Navigasi Bawah Asal (5 tab: Signals, History, Settings, Logs, Journal) - dinaikkan sedikit */
+    /* Bar Navigasi Bawah Asal (5 tab: Signals, History, Settings, Logs, Journal) */
     .nav { position:fixed; bottom:18px; left:10px; right:10px; background:#131720; border:1px solid var(--bdr); border-radius:15px; display:flex; padding:9px 0; z-index:99; box-shadow:0 8px 24px rgba(0,0,0,.6); }
     .n-it { flex:1; text-align:center; color:var(--mut); font-size:10px; cursor:pointer; }
     .n-it.active { color:var(--gold); font-weight:700; }
@@ -159,7 +161,7 @@
       <div id="grafAtasBox" class="tv-drop"></div>
     </div>
 
-    <!-- TAB 1: SIGNALS (SUSUN ATUR ASAL) -->
+    <!-- TAB 1: SIGNALS -->
     <div id="tab-signals" class="pane active">
       <div class="eq-card">
         <div class="eq-top">
@@ -322,7 +324,7 @@
     </div>
   </div>
 
-  <!-- 5 TAB NAVIGASI BAWAH ASAL: Signals, History, Settings, Logs, Journal -->
+  <!-- 5 TAB NAVIGASI BAWAH ASAL -->
   <div class="nav">
     <div class="n-it active" onclick="bukaTab('signals', this)"><div>📉</div><div>Signals</div></div>
     <div class="n-it" onclick="bukaTab('history', this)"><div>🕒</div><div>History</div></div>
@@ -335,6 +337,7 @@
     const DEFAULT_EXEC = "https://script.google.com/macros/s/AKfycbyue2BDNmvg_B76coonb0E5Elq7Sk2zKWOJlo7elN_G5oJvlbbaYhH8IpEWKp6XhvQ/exec";
     let _semuaSignal = [];
     let _penapis = 'ALL';
+    let _openCharts = {};
     let _hiddenList = JSON.parse(localStorage.getItem('bbma_hidden_list') || '[]');
     let _journals = JSON.parse(localStorage.getItem('bbma_journals') || '[]');
     let _logs = [];
@@ -398,6 +401,27 @@
       box.innerHTML = `<iframe src="${src}" style="width:100%;height:100%;border:none;"></iframe>`;
     }
 
+    function togolGrafKad(sigNum, pairName, modeLabel) {
+      const box = document.getElementById('tv-card-' + sigNum);
+      const btn = document.getElementById('btn-tv-' + sigNum);
+      if (!box || !btn) return;
+
+      if (box.classList.contains('open')) {
+        box.classList.remove('open');
+        box.innerHTML = '';
+        btn.innerText = '📈 Buka Chart ' + pairName;
+        delete _openCharts[sigNum];
+      } else {
+        const tvSym = pairName === 'BTCUSD' ? 'BINANCE:BTCUSDT' : 'OANDA:' + pairName;
+        const tvTf = String(modeLabel || '').toUpperCase().includes('SCALP') ? '15' : '60';
+        const tvSrc = `https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tvSym)}&interval=${tvTf}&theme=dark&style=1&timezone=Asia%2FKuala_Lumpur&studies=BB%40tv-basicstudies&hide_top_toolbar=0&hide_side_toolbar=1`;
+        box.classList.add('open');
+        box.innerHTML = `<iframe src="${tvSrc}" style="width:100%;height:100%;border:none;"></iframe>`;
+        btn.innerText = '✕ Tutup Chart';
+        _openCharts[sigNum] = true;
+      }
+    }
+
     function kiraLotAuto(s) {
       const modal = parseFloat(localStorage.getItem('bbma_modal')) || 740;
       const riskPct = parseFloat(localStorage.getItem('bbma_risk')) || 2.5;
@@ -438,6 +462,7 @@
         _hiddenList.unshift(item);
         localStorage.setItem('bbma_hidden_list', JSON.stringify(_hiddenList));
       }
+      delete _openCharts[sigNum];
       lukisSignal();
       paparToast("Signal #" + sigNum + " dipindahkan ke History");
     }
@@ -486,6 +511,7 @@
         const riskTxt = s.isReversal ? 'MED RISK (REV)' : 'LOW RISK (TREND)';
         const riskCls = s.isReversal ? 'r-med' : 'r-low';
 
+        const isOpen = !!_openCharts[s.sigNum];
         const tvSym = s.pairName === 'BTCUSD' ? 'BINANCE:BTCUSDT' : 'OANDA:' + s.pairName;
         const tvTf = String(s.modeLabel || '').toUpperCase().includes('SCALP') ? '15' : '60';
         const tvSrc = `https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tvSym)}&interval=${tvTf}&theme=dark&style=1&timezone=Asia%2FKuala_Lumpur&studies=BB%40tv-basicstudies&hide_top_toolbar=0&hide_side_toolbar=1`;
@@ -528,8 +554,12 @@
               <div class="lvl-pill tp" onclick="salinHarga('${tp2}')"><span>TP 2</span><span>${tp2}</span></div>
             </div>
 
-            <div class="mini-tv">
-              <iframe src="${tvSrc}" style="width:100%;height:100%;border:none;" loading="lazy"></iframe>
+            <button type="button" id="btn-tv-${s.sigNum}" class="btn-card-tv" onclick="togolGrafKad(${s.sigNum}, '${s.pairName}', '${s.modeLabel || 'SWING'}')">
+              ${isOpen ? '✕ Tutup Chart' : '📈 Buka Chart ' + s.pairName}
+            </button>
+
+            <div id="tv-card-${s.sigNum}" class="mini-tv ${isOpen ? 'open' : ''}">
+              ${isOpen ? `<iframe src="${tvSrc}" style="width:100%;height:100%;border:none;"></iframe>` : ''}
             </div>
 
             <div class="c-ft ${s.tp1Hit || s.beHit ? 'hit' : ''}">
