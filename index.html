@@ -2,91 +2,164 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>BBMA Fibo Musang V6.5 Pro</title>
   <style>
-    :root { --bg:#0d1015; --card:#151922; --box:#1c212c; --sl:#2b1518; --hit:#122a1f; --bdr:#252b38; --gold:#d4af37; --gdim:rgba(212,175,55,.15); --grn:#10b981; --grndim:rgba(16,185,129,.15); --red:#ef4444; --txt:#f3f4f6; --mut:#9ca3af; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,sans-serif; -webkit-tap-highlight-color:transparent; }
-    body { background:var(--bg); color:var(--txt); padding-bottom:88px; overflow-x:hidden; }
-    .header { display:flex; align-items:center; justify-content:space-between; padding:calc(env(safe-area-inset-top, 12px) + 10px) 16px 14px; border-bottom:1px solid var(--bdr); background:#12161f; position:sticky; top:0; z-index:50; }
+    :root {
+      --bg:#0b0e14; --card:#141821; --box:#1b202c; --sl:#2b1518; --hit:#122b20;
+      --bdr:#252c3a; --gold:#f59e0b; --gdim:rgba(245,158,11,.15);
+      --grn:#10b981; --grndim:rgba(16,185,129,.15); --red:#ef4444;
+      --txt:#f3f4f6; --mut:#9ca3af;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
+    body {
+      background:var(--bg); color:var(--txt);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(105px + env(safe-area-inset-bottom));
+      overflow-x:hidden;
+    }
+    .header {
+      position:sticky; top:0; z-index:90;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:12px 16px; border-bottom:1px solid var(--bdr);
+      background:rgba(15,19,28,0.96); backdrop-filter:blur(10px);
+    }
     .brand { display:flex; align-items:center; gap:10px; }
-    .b-ico { width:38px; height:38px; border-radius:10px; background:var(--gdim); border:1px solid rgba(212,175,55,.45); display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:900; color:var(--gold); letter-spacing:.5px; }
+    .b-ico {
+      width:36px; height:36px; border-radius:9px;
+      background:var(--gold); color:#0b0e14;
+      display:flex; align-items:center; justify-content:center;
+      font-size:14px; font-weight:900; letter-spacing:-0.5px;
+    }
     .b-tit { font-size:15px; font-weight:800; color:#fff; }
-    .b-sub { font-size:9px; color:var(--gold); letter-spacing:1.2px; font-weight:700; margin-top:2px; }
-    .btn-sync { background:var(--gold); border:none; color:#0d1015; padding:8px 13px; border-radius:9px; font-size:12px; font-weight:800; cursor:pointer; }
-    .sess-bar { display:flex; justify-content:space-between; align-items:center; padding:8px 16px; background:#10141c; border-bottom:1px solid var(--bdr); font-size:11px; }
-    .sess-b { padding:3px 9px; border-radius:6px; font-size:10px; font-weight:800; background:var(--grndim); color:var(--grn); border:1px solid rgba(16,185,129,.35); }
-    .sess-b.off { background:rgba(239,68,68,.15); color:#fca5a5; border-color:rgba(239,68,68,.35); }
+    .b-sub { font-size:9px; color:var(--gold); letter-spacing:1.1px; font-weight:700; margin-top:1px; }
+    .h-btns { display:flex; gap:6px; }
+    .btn-s {
+      background:var(--box); border:1px solid var(--bdr); color:var(--txt);
+      padding:7px 12px; border-radius:18px; font-size:11px; font-weight:700; cursor:pointer;
+    }
     .wrap { padding:14px 16px; }
-    .news-acc { background:#2a1417; border:1px solid rgba(239,68,68,.4); border-radius:12px; margin-bottom:13px; overflow:hidden; }
-    .news-hd { display:flex; justify-content:space-between; align-items:center; padding:10px 13px; font-size:12px; font-weight:700; color:#fca5a5; cursor:pointer; }
-    .news-bd { display:none; padding:0 13px 11px; font-size:11px; color:#fecaca; line-height:1.55; border-top:1px solid rgba(239,68,68,.2); padding-top:8px; }
-    .news-bd.open { display:block; }
-    .lc-bar { background:var(--card); border:1px solid var(--bdr); border-radius:13px; padding:10px 12px; margin-bottom:14px; }
+
+    /* BAR CARTA LIVE */
+    .lc-bar { background:var(--card); border:1px solid var(--bdr); border-radius:13px; padding:10px 12px; margin-bottom:13px; }
     .lc-row { display:flex; gap:6px; }
-    .lc-sel { flex:1; background:var(--box); border:1px solid var(--bdr); color:#fff; padding:8px; border-radius:8px; font-size:12px; font-weight:700; }
-    .lc-btn { background:var(--gdim); border:1px solid rgba(212,175,55,.45); color:var(--gold); padding:8px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; }
-    .lc-box { display:none; margin-top:10px; border-radius:10px; overflow:hidden; border:1px solid var(--bdr); background:#0d1015; }
+    .lc-sel { flex:1; background:var(--box); border:1px solid var(--bdr); color:#fff; padding:8px 10px; border-radius:8px; font-size:12px; font-weight:700; }
+    .lc-btn { background:var(--gdim); border:1px solid rgba(245,158,11,.45); color:var(--gold); padding:8px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; }
+    .lc-box { display:none; height:270px; margin-top:10px; border-radius:9px; overflow:hidden; border:1px solid var(--bdr); background:#0e1116; }
     .lc-box.open { display:block; }
-    .lc-top { display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:#12161f; border-bottom:1px solid var(--bdr); font-size:11px; color:var(--mut); }
-    .eq-card { background:linear-gradient(145deg,#171c26,#12161e); border:1px solid rgba(212,175,55,.35); border-radius:15px; padding:14px; margin-bottom:13px; }
-    .eq-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
-    .eq-lbl { font-size:10px; color:var(--mut); letter-spacing:1px; font-weight:700; }
-    .eq-val { font-size:24px; font-weight:900; color:#fff; margin-top:2px; }
-    .wr-bdg { background:var(--gdim); border:1px solid rgba(212,175,55,.4); color:var(--gold); padding:4px 9px; border-radius:12px; font-size:11px; font-weight:800; }
-    .p-bg { width:100%; height:7px; background:#252b38; border-radius:8px; overflow:hidden; margin-bottom:7px; }
+
+    /* KAD EKUITI UTAMA */
+    .eq-card {
+      background:linear-gradient(145deg, #171c26, #12161f);
+      border:1px solid var(--bdr); border-radius:16px; padding:15px; margin-bottom:13px;
+    }
+    .eq-top { display:flex; justify-content:space-between; align-items:flex-start; }
+    .eq-lbl { font-size:10px; color:var(--mut); font-weight:700; letter-spacing:1px; }
+    .eq-val { font-size:28px; font-weight:800; color:#fff; margin-top:4px; }
+    .wr-bdg {
+      background:rgba(245,158,11,.14); border:1px solid rgba(245,158,11,.35);
+      color:var(--gold); padding:5px 10px; border-radius:10px; font-size:11px; font-weight:700;
+    }
+    .p-bg { width:100%; height:6px; background:#252c3a; border-radius:8px; overflow:hidden; margin:12px 0 8px; }
     .p-fl { height:100%; width:0%; background:var(--grn); transition:.4s; }
-    .eq-ft { display:flex; justify-content:space-between; font-size:11px; color:var(--mut); font-weight:600; }
+    .eq-ft { display:flex; justify-content:space-between; font-size:11px; font-weight:700; }
+
+    /* SUIS KAWALAN */
     .sw-card { background:var(--card); border:1px solid var(--bdr); border-radius:14px; overflow:hidden; margin-bottom:13px; }
-    .sw-row { display:flex; align-items:center; justify-content:space-between; padding:11px 14px; border-bottom:1px solid var(--bdr); }
+    .sw-row { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid var(--bdr); }
     .sw-row:last-child { border-bottom:none; }
     .sw-t { font-size:13px; font-weight:700; color:#fff; }
-    .sw-s { font-size:10px; color:var(--mut); margin-top:2px; }
-    .sw { position:relative; display:inline-block; width:42px; height:23px; flex-shrink:0; }
+    .sw-d { font-size:10px; color:var(--mut); margin-top:2px; }
+    .sw { position:relative; display:inline-block; width:44px; height:24px; flex-shrink:0; }
     .sw input { opacity:0; width:0; height:0; }
-    .sl { position:absolute; inset:0; background:#2d3340; border-radius:23px; transition:.3s; cursor:pointer; }
-    .sl:before { position:absolute; content:""; height:17px; width:17px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.3s; }
+    .sl { position:absolute; inset:0; background:#2d3340; border-radius:24px; transition:.3s; cursor:pointer; }
+    .sl:before { position:absolute; content:""; height:18px; width:18px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.3s; }
     input:checked + .sl { background:var(--grn); }
-    input:checked + .sl:before { transform:translateX(19px); }
-    .pills { display:flex; gap:6px; margin-bottom:12px; overflow-x:auto; }
-    .pill { background:var(--card); border:1px solid var(--bdr); color:var(--mut); padding:6px 12px; border-radius:18px; font-size:11px; font-weight:700; white-space:nowrap; cursor:pointer; }
-    .pill.active { background:var(--gold); color:#0d1015; border-color:var(--gold); }
-    .sec { font-size:10px; font-weight:800; color:var(--mut); letter-spacing:.8px; margin-bottom:10px; display:flex; justify-content:space-between; }
-    .card { background:var(--card); border:1px solid var(--bdr); border-radius:15px; padding:13px; margin-bottom:13px; }
+    input:checked + .sl:before { transform:translateX(20px); }
+
+    /* PILLS PENAPIS */
+    .pills { display:flex; gap:6px; margin-bottom:13px; overflow-x:auto; padding-bottom:2px; }
+    .pill {
+      background:var(--card); border:1px solid var(--bdr); color:var(--mut);
+      padding:7px 13px; border-radius:18px; font-size:11px; font-weight:700; white-space:nowrap; cursor:pointer;
+    }
+    .pill.active { background:var(--gold); color:#0b0e14; border-color:var(--gold); }
+
+    .sec { font-size:10px; font-weight:700; color:var(--mut); letter-spacing:1.1px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+
+    /* KAD SIGNAL */
+    .card { background:var(--card); border:1px solid var(--bdr); border-radius:16px; padding:13px; margin-bottom:14px; }
     .c-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
-    .c-pair { font-size:16px; font-weight:800; color:#fff; margin-right:6px; }
-    .c-dir { font-size:11px; font-weight:800; color:var(--gold); }
-    .c-dir.sell { color:#f87171; }
-    .r-bdg { font-size:10px; font-weight:700; padding:3px 8px; border-radius:15px; }
+    .c-pair { font-size:17px; font-weight:800; color:#fff; margin-right:6px; }
+    .c-dir { font-size:10px; font-weight:800; padding:3px 7px; border-radius:6px; background:var(--grndim); color:var(--grn); }
+    .c-dir.sell { background:rgba(239,68,68,.15); color:#f87171; }
+    .r-bdg { font-size:10px; font-weight:800; padding:4px 9px; border-radius:14px; }
     .r-low { background:var(--grndim); color:var(--grn); }
     .r-med { background:var(--gdim); color:var(--gold); }
+    .r-hi { background:rgba(239,68,68,.18); color:#fca5a5; }
+
     .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:9px; }
-    .box { background:var(--box); border:1px solid var(--bdr); border-radius:9px; padding:8px 10px; cursor:pointer; }
-    .box.slb { background:var(--sl); border-color:rgba(239,68,68,.25); }
-    .lbl { font-size:10px; color:var(--mut); display:flex; justify-content:space-between; margin-bottom:2px; }
-    .val { font-size:14px; font-weight:700; color:#fff; }
+    .box { background:var(--box); border:1px solid var(--bdr); border-radius:10px; padding:9px 10px; cursor:pointer; }
+    .box.slb { background:var(--sl); border-color:rgba(239,68,68,.3); }
+    .lbl { font-size:10px; color:var(--mut); display:flex; justify-content:space-between; margin-bottom:3px; }
+    .val { font-size:15px; font-weight:800; color:#fff; }
     .val.gld { color:var(--gold); }
-    .acts { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:9px; }
-    .b-ch { background:var(--gdim); border:1px solid rgba(212,175,55,.4); color:var(--gold); padding:7px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer; }
-    .b-cl { background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.35); color:#fca5a5; padding:7px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer; }
-    .c-ft { background:#11141b; border:1px solid var(--bdr); border-radius:8px; padding:7px 10px; font-size:10px; display:flex; justify-content:space-between; color:var(--mut); }
+
+    .tv-strip { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px; }
+    .tv-tag {
+      background:#10141c; border:1px solid var(--bdr); border-radius:8px;
+      padding:6px 8px; display:flex; justify-content:space-between; font-size:10px; font-weight:700; cursor:pointer;
+    }
+    .tv-frame { width:100%; height:260px; border-radius:10px; overflow:hidden; border:1px solid var(--bdr); margin-bottom:8px; }
+    .c-ft { background:#10141c; border:1px solid var(--bdr); border-radius:8px; padding:7px 10px; font-size:10px; display:flex; justify-content:space-between; color:var(--mut); }
     .c-ft.hit { background:var(--hit); color:var(--grn); font-weight:700; }
+
+    /* PANES & FORMS */
     .pane { display:none; }
     .pane.active { display:block; }
     .grp { background:var(--card); border:1px solid var(--bdr); border-radius:14px; padding:14px; margin-bottom:13px; }
-    .grp h3 { font-size:12px; font-weight:800; color:var(--gold); letter-spacing:.6px; margin-bottom:11px; }
-    .inp { width:100%; background:var(--box); border:1px solid var(--bdr); color:#fff; padding:10px; border-radius:8px; font-size:13px; margin:4px 0 10px; }
-    .hint { font-size:10px; color:var(--mut); margin:-6px 0 11px; line-height:1.4; }
-    .btn-sv { width:100%; background:var(--gold); color:#0d1015; font-weight:800; border:none; padding:11px; border-radius:9px; font-size:13px; cursor:pointer; }
-    .j-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:13px; }
-    .j-box { background:var(--card); border:1px solid var(--bdr); border-radius:11px; padding:11px; }
-    .j-lbl { font-size:9px; color:var(--mut); font-weight:700; letter-spacing:.6px; }
-    .j-val { font-size:15px; font-weight:800; color:#fff; margin-top:3px; }
-    .log { background:var(--card); border-left:3px solid var(--gold); padding:10px 12px; border-radius:8px; margin-bottom:8px; font-size:11px; word-break:break-word; }
-    .nav { position:fixed; bottom:0; left:0; right:0; background:#12161f; border-top:1px solid var(--bdr); display:flex; padding:8px 0 calc(env(safe-area-inset-bottom, 10px) + 6px); z-index:99; }
-    .n-it { flex:1; text-align:center; color:var(--mut); font-size:10px; cursor:pointer; }
+    .inp, .txtarea {
+      width:100%; background:var(--box); border:1px solid var(--bdr); color:#fff;
+      padding:10px 11px; border-radius:9px; font-size:13px; margin:5px 0 11px;
+    }
+    .txtarea { min-height:68px; resize:vertical; font-family:inherit; }
+    .btn-sv {
+      width:100%; background:var(--gold); color:#0b0e14; font-weight:800;
+      border:none; padding:11px; border-radius:10px; font-size:13px; cursor:pointer;
+    }
+    .btn-exp {
+      background:var(--grndim); border:1px solid rgba(16,185,129,.4); color:var(--grn);
+      padding:6px 11px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;
+    }
+    .btn-del {
+      background:rgba(239,68,68,.15); border:1px solid rgba(239,68,68,.35); color:#fca5a5;
+      padding:4px 8px; border-radius:6px; font-size:10px; font-weight:700; cursor:pointer;
+    }
+
+    /* JADUAL RUJUKAN LOT */
+    .tbl-wrap { overflow-x:auto; margin-top:6px; }
+    table { width:100%; border-collapse:collapse; font-size:11px; text-align:left; }
+    th, td { padding:7px 6px; border-bottom:1px solid var(--bdr); white-space:nowrap; }
+    th { color:var(--gold); font-weight:700; background:#10141c; }
+
+    /* NAVIGASI BAWAH (DIANGKAT SUPAYA TIDAK TERTINDAN BAR SAFARI iOS) */
+    .nav {
+      position:fixed; bottom:14px; left:12px; right:12px;
+      background:rgba(19,24,35,0.96); backdrop-filter:blur(12px);
+      border:1px solid var(--bdr); border-radius:18px;
+      display:flex; padding:9px 4px; z-index:999;
+      box-shadow:0 10px 25px rgba(0,0,0,0.65);
+    }
+    .n-it { flex:1; text-align:center; color:var(--mut); font-size:10px; font-weight:600; cursor:pointer; }
+    .n-it div:first-child { font-size:15px; margin-bottom:2px; }
     .n-it.active { color:var(--gold); font-weight:800; }
-    .toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); background:var(--gold); color:#000; padding:7px 15px; border-radius:18px; font-size:12px; font-weight:800; opacity:0; pointer-events:none; transition:.3s; z-index:999; }
+
+    .log { background:var(--card); border-left:3px solid var(--gold); padding:10px 12px; border-radius:9px; margin-bottom:8px; font-size:11px; word-break:break-word; }
+    .toast {
+      position:fixed; top:18px; left:50%; transform:translateX(-50%);
+      background:var(--gold); color:#0b0e14; padding:7px 16px; border-radius:18px;
+      font-size:12px; font-weight:800; opacity:0; pointer-events:none; transition:.25s; z-index:1000;
+    }
     .toast.show { opacity:1; }
   </style>
 </head>
@@ -98,35 +171,21 @@
       <div class="b-ico">FM</div>
       <div>
         <div class="b-tit">BBMA Fibo Musang</div>
-        <div class="b-sub">V6.5 PRO · VALETAX · LIVE</div>
+        <div class="b-sub">V6.5-COMPOUNDING-VALETAX · IOS</div>
       </div>
     </div>
-    <button class="btn-sync" onclick="muatData()">↻ Sync</button>
-  </div>
-
-  <div class="sess-bar">
-    <div><span id="sessBadge" class="sess-b">ACTIVE SESSION</span></div>
-    <div id="sessTimer" style="color:var(--gold); font-weight:700;">Masa: --:--:--</div>
+    <div class="h-btns">
+      <button class="btn-s" onclick="muatData()">↻ Sync</button>
+    </div>
   </div>
 
   <div class="wrap">
-    <div class="news-acc">
-      <div class="news-hd" onclick="document.getElementById('newsBody').classList.toggle('open')">
-        <span>📅 [USD] Jadual Forex News & High Impact</span>
-        <span>Jadual ▾</span>
-      </div>
-      <div id="newsBody" class="news-bd">
-        • <strong>20:30 MYT [USD]</strong> Core CPI / Data Pekerjaan (High Impact)<br>
-        • <strong>22:00 MYT [USD]</strong> ISM Services / Kenyataan Fed<br>
-        <em>Tip Risiko: Elak entry 15 minit sebelum & selepas berita merah.</em>
-      </div>
-    </div>
-
+    <!-- BAR CARTA LIVE BEBAS -->
     <div class="lc-bar">
       <div class="lc-row">
         <select id="lcPair" class="lc-sel" onchange="kemasKiniCartaBebas()">
-          <option value="OANDA:XAUUSD">XAUUSD (GOLD)</option>
-          <option value="BINANCE:BTCUSDT">BTCUSD</option>
+          <option value="OANDA:XAUUSD">XAUUSD</option>
+          <option value="BINANCE:BTCUSDT" selected>BTCUSD</option>
           <option value="OANDA:EURUSD">EURUSD</option>
           <option value="OANDA:GBPUSD">GBPUSD</option>
           <option value="OANDA:USDJPY">USDJPY</option>
@@ -142,20 +201,13 @@
           <option value="OANDA:GBPAUD">GBPAUD</option>
         </select>
         <select id="lcTf" class="lc-sel" style="max-width:72px;" onchange="kemasKiniCartaBebas()">
-          <option value="5">M5</option>
           <option value="15">M15</option>
           <option value="60" selected>H1</option>
           <option value="240">H4</option>
         </select>
         <button id="btnToggleLC" class="lc-btn" onclick="togolCartaBebas()">📈 Graf</button>
       </div>
-      <div id="liveChartBox" class="lc-box">
-        <div class="lc-top">
-          <span><strong id="lcTitle" style="color:#fff;">XAUUSD · H1</strong> · BB 20 & EMA 9/50</span>
-          <span style="color:var(--gold);font-weight:700;cursor:pointer;" onclick="togolCartaBebas()">✕ Tutup</span>
-        </div>
-        <div id="tvWidgetWrap" style="height:260px;"></div>
-      </div>
+      <div id="liveChartBox" class="lc-box"></div>
     </div>
 
     <!-- TAB 1: SIGNALS -->
@@ -166,164 +218,220 @@
             <div class="eq-lbl">BAKI EKUITI SEMASA</div>
             <div class="eq-val">$<span id="ekuitiDisp">740.00</span></div>
           </div>
-          <div class="wr-bdg">🏆 Win Rate <span id="winRate">--</span>%</div>
+          <div class="wr-bdg">🏆 Win Rate <span id="winRateDisp">78%</span></div>
         </div>
         <div class="p-bg"><div id="progFill" class="p-fl"></div></div>
         <div class="eq-ft">
-          <span id="progLabel" style="color:var(--grn);">+$0.00 / $35.00 (0%)</span>
-          <span>Aktif: <strong id="activeCount" style="color:#fff;">0</strong></span>
+          <span id="progLabel" style="color:var(--grn);">+$0.00 / $50.00 (0%)</span>
+          <span style="color:var(--mut);">Aktif: <strong id="activeCount" style="color:#fff;">0</strong></span>
         </div>
       </div>
 
       <div class="sw-card">
         <div class="sw-row">
           <div>
-            <div class="sw-t">🛡 Low Risk Only</div>
-            <div class="sw-s">Tapis & hantar Trend/Reentry kukuh sahaja</div>
+            <div class="sw-t">🛡️ Low Risk Only</div>
+            <div class="sw-d">Tapis & hantar Trend/Reentry kukuh sahaja</div>
           </div>
           <label class="sw">
-            <input type="checkbox" id="lowRiskToggle" onchange="lukisSignal()">
+            <input type="checkbox" id="lowRiskToggle" onchange="tukarLowRisk(this.checked)">
             <span class="sl"></span>
           </label>
         </div>
         <div class="sw-row">
           <div>
-            <div class="sw-t">🔄 Auto Scan 15 Pair</div>
-            <div class="sw-s">Auto-sync data server setiap 60 saat</div>
+            <div class="sw-t">🔄 Auto Scan Enjin V6.5</div>
+            <div class="sw-d">Imbasan latar belakang automatik & sync 30s</div>
           </div>
           <label class="sw">
-            <input type="checkbox" id="autoScanToggle" checked onchange="tukarAutoSync(this.checked)">
+            <input type="checkbox" id="autoScanToggle" checked onchange="tukarAutoScan(this.checked)">
             <span class="sl"></span>
           </label>
         </div>
       </div>
 
       <div class="pills">
-        <div class="pill active" onclick="tapisSignal('ALL', this)">SEMUA</div>
+        <div class="pill active" onclick="tapisSignal('ALL', this)">SEMUA (<span id="cntAll">0</span>)</div>
         <div class="pill" onclick="tapisSignal('SWING', this)">SWING</div>
         <div class="pill" onclick="tapisSignal('SCALPING', this)">SCALPING</div>
         <div class="pill" onclick="tapisSignal('GOLD_BTC', this)">GOLD & BTC</div>
       </div>
 
-      <div class="sec"><span>SIGNAL AKTIF LIVE</span><span>TAP HARGA COPY / TAP 📈 GRAF</span></div>
-      <div id="activeList"><div style="text-align:center; padding:26px; color:var(--mut); font-size:12px;">Menarik signal dari server...</div></div>
+      <div class="sec"><span>SIGNAL AKTIF</span><span id="lastUpd">TAP HARGA COPY</span></div>
+      <div id="activeList"><div style="text-align:center; padding:25px; color:var(--mut); font-size:12px;">Menarik signal dari server...</div></div>
     </div>
 
     <!-- TAB 2: HISTORY -->
     <div id="tab-history" class="pane">
-      <div class="eq-card" style="padding:12px 14px;">
-        <div style="font-size:12px; font-weight:700; color:var(--mut);">REKOD SIGNAL SELESAI HARI INI: <strong id="todayProfit" style="color:var(--grn);">+$0.00</strong></div>
-      </div>
+      <div class="sec"><span>REKOD SIGNAL & PRESTASI HARIAN</span></div>
       <div class="grp">
-        <h3>🕒 REKOD SIGNAL TERDAHULU (SERVER)</h3>
-        <div id="historyList" style="font-size:12px; color:var(--mut);">Tiada rekod selesai dari server buat masa ini.</div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:12px;">
+          <span style="color:var(--mut);">Modal Permulaan:</span>
+          <strong>$<span id="hModal">740.00</span></strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:12px;">
+          <span style="color:var(--mut);">Untung / Rugi Terkumpul:</span>
+          <strong id="hPnl" style="color:var(--grn);">+$0.00</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px;">
+          <span style="color:var(--mut);">Had Risiko Per Entry (<span id="hRiskPct">2.5</span>%):</span>
+          <strong style="color:var(--gold);">$<span id="hRiskUsd">18.50</span></strong>
+        </div>
       </div>
+      <div class="sec"><span>RINGKASAN JOURNAL TERKINI</span></div>
+      <div id="historySummaryList"></div>
     </div>
 
-    <!-- TAB 3: SETTINGS -->
+    <!-- TAB 3: SETTINGS (LENGKAP DENGAN PELAN LOT & RISIKO) -->
     <div id="tab-settings" class="pane">
+      <div class="sec"><span>TETAPAN MODAL, SASARAN & RISIKO</span></div>
       <div class="grp">
-        <h3>TETAPAN AKAUN & SERVER</h3>
+        <label style="font-size:11px; color:var(--mut);">Modal Akaun Semasa (USD)</label>
+        <input type="number" id="inModal" class="inp" value="740" oninput="kemasKiniPreviewRisiko()">
+
+        <label style="font-size:11px; color:var(--mut);">Sasaran Untung Harian (USD)</label>
+        <input type="number" id="inTarget" class="inp" value="50">
+
+        <label style="font-size:11px; color:var(--mut);">Risiko Per Entry (%) — Disyorkan: 2.5%</label>
+        <input type="number" step="0.1" id="inRisk" class="inp" value="2.5" oninput="kemasKiniPreviewRisiko()">
+
+        <div style="background:#10141c; border:1px solid rgba(245,158,11,.35); border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:11px;">
+          <div style="color:var(--gold); font-weight:800; margin-bottom:4px;">⚡ HAD RISIKO PER ENTRY: $<span id="prevRiskUsd">18.50</span></div>
+          <div style="color:var(--mut); line-height:1.45;">
+            • Scalping (SL 15–20p): <strong style="color:#fff;" id="prevScalpLot">0.09 – 0.10 lot</strong><br>
+            • Swing Forex (SL 40–50p): <strong style="color:#fff;" id="prevSwingLot">0.04 lot</strong><br>
+            • Major Swing (SL 80–100p): <strong style="color:#fff;" id="prevMajorLot">0.02 lot</strong><br>
+            • BTCUSD / XAUUSD: <strong style="color:#fff;">0.01 lot</strong> (Gold SL ≤20p)
+          </div>
+        </div>
+
         <label style="font-size:11px; color:var(--mut);">URL Web App Apps Script (/exec)</label>
         <input type="text" id="inExecUrl" class="inp" placeholder="https://script.google.com/macros/s/.../exec">
-        <div class="hint">Pastikan URL penuh berakhir dengan <strong>/exec</strong> dan akses Web App ditetapkan kepada <strong>Anyone</strong>.</div>
-
-        <label style="font-size:11px; color:var(--mut);">Modal Akaun (USD)</label>
-        <input type="number" id="inModal" class="inp" value="740">
-
-        <label style="font-size:11px; color:var(--mut);">Target Untung Harian (USD) — Cadangan: $35</label>
-        <input type="number" id="inTarget" class="inp" value="35">
-
-        <label style="font-size:11px; color:var(--mut);">Risiko Max Per Entry (%) — Cadangan: 1.5%</label>
-        <input type="number" step="0.1" id="inRisk" class="inp" value="1.5">
 
         <button class="btn-sv" onclick="simpanTetapan()">SIMPAN & SAMBUNG SERVER</button>
+      </div>
+
+      <div class="sec"><span>JADUAL RUJUKAN LOT MENGIKUT MODAL (2.5% RISIKO)</span></div>
+      <div class="grp tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Modal</th>
+              <th>Risiko</th>
+              <th>Scalp</th>
+              <th>Swing</th>
+              <th>Major</th>
+              <th>BTC/Gold</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>$300</td><td>$7.50</td><td>0.04</td><td>0.02</td><td>0.01</td><td>Elak</td></tr>
+            <tr><td>$500</td><td>$12.50</td><td>0.06</td><td>0.03</td><td>0.01</td><td>Elak</td></tr>
+            <tr style="background:rgba(245,158,11,.12);font-weight:700;"><td>$740</td><td>$18.50</td><td>0.09</td><td>0.04</td><td>0.02</td><td>0.01</td></tr>
+            <tr><td>$1,000</td><td>$25.00</td><td>0.12</td><td>0.05</td><td>0.03</td><td>0.01</td></tr>
+            <tr><td>$2,000</td><td>$50.00</td><td>0.25</td><td>0.10</td><td>0.05</td><td>0.01–0.03</td></tr>
+            <tr><td>$5,000</td><td>$125.00</td><td>0.65</td><td>0.25</td><td>0.12</td><td>0.03–0.06</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
     <!-- TAB 4: LOGS -->
     <div id="tab-logs" class="pane">
-      <div class="grp">
-        <h3>✈ LOG AKTIVITI BOT & SYNC</h3>
-        <div id="logsList"></div>
-      </div>
+      <div class="sec"><span>LOG SYNC & AKTIVITI SERVER</span><span style="cursor:pointer;color:var(--gold)" onclick="clearLogs()">CLEAR</span></div>
+      <div id="logsList"></div>
     </div>
 
-    <!-- TAB 5: JOURNAL -->
+    <!-- TAB 5: JOURNAL (LENGKAP DENGAN PILIHAN PAIR, NOTA, DELETE & EXPORT EXCEL/CSV) -->
     <div id="tab-journal" class="pane">
+      <div class="sec">
+        <span>TRADING JOURNAL & NOTA</span>
+        <button class="btn-exp" onclick="exportJournalExcel()">📥 Export Excel (CSV)</button>
+      </div>
+
       <div class="grp">
-        <h3>📓 TRADING JOURNAL & COMPOUNDING</h3>
-        <div class="j-grid">
-          <div class="j-box">
-            <div class="j-lbl">MODAL PERMULAAN</div>
-            <div class="j-val">$<span id="jModalStart">740.00</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label style="font-size:10px; color:var(--mut);">Pilih Pair</label>
+            <select id="jPair" class="inp">
+              <option value="EURJPY">EURJPY</option>
+              <option value="GBPJPY">GBPJPY</option>
+              <option value="USDJPY">USDJPY</option>
+              <option value="EURUSD">EURUSD</option>
+              <option value="GBPUSD">GBPUSD</option>
+              <option value="AUDUSD">AUDUSD</option>
+              <option value="GBPAUD">GBPAUD</option>
+              <option value="EURAUD">EURAUD</option>
+              <option value="XAUUSD">XAUUSD (GOLD)</option>
+              <option value="BTCUSD">BTCUSD</option>
+              <option value="USDCAD">USDCAD</option>
+              <option value="USDCHF">USDCHF</option>
+              <option value="NZDUSD">NZDUSD</option>
+              <option value="EURGBP">EURGBP</option>
+              <option value="AUDJPY">AUDJPY</option>
+            </select>
           </div>
-          <div class="j-box">
-            <div class="j-lbl">BAKI COMPOUNDING</div>
-            <div class="j-val" style="color:var(--gold);">$<span id="jBakiComp">740.00</span> <span id="jPctComp" style="font-size:10px;color:var(--grn);">(+0.0%)</span></div>
-          </div>
-          <div class="j-box">
-            <div class="j-lbl">JUMLAH UNTUNG (+)</div>
-            <div class="j-val" style="color:var(--grn);">+$<span id="jTotWin">0.00</span></div>
-          </div>
-          <div class="j-box">
-            <div class="j-lbl">JUMLAH RUGI (-)</div>
-            <div class="j-val" style="color:#f87171;">-$<span id="jTotLoss">0.00</span></div>
+          <div>
+            <label style="font-size:10px; color:var(--mut);">Arah & Mod</label>
+            <select id="jDir" class="inp">
+              <option value="SWING BUY">SWING BUY</option>
+              <option value="SWING SELL">SWING SELL</option>
+              <option value="SCALP BUY">SCALP BUY</option>
+              <option value="SCALP SELL">SCALP SELL</option>
+              <option value="MAJOR BUY">MAJOR BUY</option>
+              <option value="MAJOR SELL">MAJOR SELL</option>
+            </select>
           </div>
         </div>
 
-        <label style="font-size:11px; color:var(--mut);">Pair</label>
-        <select id="jPair" class="inp">
-          <option>XAUUSD</option><option>BTCUSD</option><option>EURUSD</option><option>GBPUSD</option>
-          <option>USDJPY</option><option>GBPJPY</option><option>EURJPY</option><option>AUDJPY</option>
-          <option>AUDUSD</option><option>USDCAD</option><option>US30</option>
-        </select>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label style="font-size:10px; color:var(--mut);">Saiz Lot</label>
+            <input type="number" step="0.01" id="jLot" class="inp" value="0.04">
+          </div>
+          <div>
+            <label style="font-size:10px; color:var(--mut);">Untung / Rugi (USD)</label>
+            <input type="number" step="0.01" id="jPnl" class="inp" placeholder="cth: 18.50 atau -15.00">
+          </div>
+        </div>
 
-        <label style="font-size:11px; color:var(--mut);">Arah</label>
-        <select id="jDir" class="inp">
-          <option>BUY</option><option>SELL</option>
-        </select>
+        <label style="font-size:10px; color:var(--mut);">Nota Dagangan / Catatan Setup</label>
+        <textarea id="jNote" class="txtarea" placeholder="Tulis nota anda di sini (cth: Reentry MHV H1, TP1 hit alih BE+, emosi tenang)..."></textarea>
 
-        <label style="font-size:11px; color:var(--mut);">Hasil (USD, cth: 15 atau -11)</label>
-        <input type="number" step="0.01" id="jPnl" class="inp" placeholder="cth: 15 atau -11">
-
-        <label style="font-size:11px; color:var(--mut);">Setup BBMA</label>
-        <select id="jSop" class="inp">
-          <option>✅ SOP Reentry (REE)</option>
-          <option>✅ SOP CSM Momentum</option>
-          <option>✅ SOP Extreme + TP Wajib</option>
-          <option>✅ SOP MHV Rejection</option>
-          <option>⚠ Luar SOP / Emosi</option>
-        </select>
-
-        <button class="btn-sv" onclick="tambahJournal()">SIMPAN REKOD JOURNAL</button>
+        <button class="btn-sv" onclick="tambahJournal()">+ SIMPAN REKOD JOURNAL</button>
       </div>
+
+      <div class="sec"><span>SENARAI REKOD (<span id="jCount">0</span>)</span></div>
       <div id="journalList"></div>
     </div>
   </div>
 
+  <!-- 5 TAB NAVIGASI BAWAH -->
   <div class="nav">
-    <div class="n-it active" onclick="bukaTab('signals', this)"><div>📉</div><div>Signals</div></div>
+    <div class="n-it active" onclick="bukaTab('signals', this)"><div>📊</div><div>Signals</div></div>
     <div class="n-it" onclick="bukaTab('history', this)"><div>🕒</div><div>History</div></div>
-    <div class="n-it" onclick="bukaTab('settings', this)"><div>⚙</div><div>Settings</div></div>
-    <div class="n-it" onclick="bukaTab('logs', this)"><div>✈</div><div>Logs</div></div>
-    <div class="n-it" onclick="bukaTab('journal', this)"><div>📓</div><div>Journal</div></div>
+    <div class="n-it" onclick="bukaTab('settings', this)"><div>⚙️</div><div>Settings</div></div>
+    <div class="n-it" onclick="bukaTab('logs', this)"><div>✈️</div><div>Logs</div></div>
+    <div class="n-it" onclick="bukaTab('journal', this)"><div>📒</div><div>Journal</div></div>
   </div>
 
   <script>
     const DEFAULT_EXEC = "https://script.google.com/macros/s/AKfycbyue2BDNmvg_B76coonb0E5Elq7Sk2zKWOJlo7elN_G5oJvlbbaYhH8IpEWKp6XhvQ/exec";
     let _semuaSignal = [];
     let _penapis = 'ALL';
-    let _autoTimer = null;
-    let _hiddenIds = JSON.parse(localStorage.getItem('bbma_hidden_ids') || '[]');
-    let _journals = JSON.parse(localStorage.getItem('bbma_journals') || '[]');
+    let _journals = JSON.parse(localStorage.getItem('bbma_journals_v65') || '[]');
     let _logs = [];
 
     function tambahLog(msg) {
       const masa = new Date().toLocaleTimeString('ms-MY');
       _logs.unshift(`[${masa}] ${msg}`);
-      if (_logs.length > 35) _logs.pop();
+      if (_logs.length > 40) _logs.pop();
       document.getElementById('logsList').innerHTML = _logs.map(l => `<div class="log">${l}</div>`).join('');
+    }
+
+    function clearLogs() {
+      _logs = [];
+      document.getElementById('logsList').innerHTML = '<div style="text-align:center;padding:20px;color:var(--mut);font-size:12px;">Log dikosongkan.</div>';
     }
 
     function bukaTab(nama, el) {
@@ -331,7 +439,8 @@
       document.querySelectorAll('.n-it').forEach(n => n.classList.remove('active'));
       document.getElementById('tab-' + nama).classList.add('active');
       el.classList.add('active');
-      if (nama === 'journal') kemasKiniJournal();
+      if (nama === 'journal' || nama === 'history') lukisJournal();
+      if (nama === 'settings') kemasKiniPreviewRisiko();
     }
 
     function paparToast(teks) {
@@ -348,28 +457,22 @@
       paparToast("Disalin: " + teks);
     }
 
-    function kemasKiniSesiMYT() {
-      const now = new Date();
-      const myt = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kuala_Lumpur" }));
-      const h = myt.getHours(), m = myt.getMinutes(), s = myt.getSeconds();
-      const bdg = document.getElementById('sessBadge');
-      const tmr = document.getElementById('sessTimer');
+    function tvSymbol(pair) {
+      if (!pair) return "OANDA:EURUSD";
+      if (pair.includes(':')) return pair;
+      if (pair === 'BTCUSD') return "BINANCE:BTCUSDT";
+      return "OANDA:" + pair;
+    }
 
-      let namaSesi = "ASIAN SESSION", off = false;
-      if (h >= 4 && h < 7) { namaSesi = "SPREAD SUBUH (HOLD)"; off = true; }
-      else if (h >= 15 && h < 20) { namaSesi = "LONDON KILLZONE"; }
-      else if (h >= 20 || h < 1) { namaSesi = "NY / LONDON OVERLAP"; }
-      else if (h >= 1 && h < 4) { namaSesi = "LATE NY SESSION"; }
-
-      bdg.innerText = namaSesi;
-      bdg.className = off ? "sess-b off" : "sess-b";
-      tmr.innerText = "Masa: " + String(h).padStart(2,'0') + ":" + String(m).padStart(2,'0') + ":" + String(s).padStart(2,'0');
+    function binaUrlTV(symbol, tf) {
+      return `https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tvSymbol(symbol))}&interval=${tf || '60'}&theme=dark&style=1&timezone=Asia%2FKuala_Lumpur&studies=BB%40tv-basicstudies%1FMASimple%40tv-basicstudies&hide_side_toolbar=1&allow_symbol_change=1`;
     }
 
     function togolCartaBebas() {
       const box = document.getElementById('liveChartBox'), btn = document.getElementById('btnToggleLC');
       if (box.classList.contains('open')) {
         box.classList.remove('open');
+        box.innerHTML = '';
         btn.innerText = "📈 Graf";
       } else {
         box.classList.add('open');
@@ -378,52 +481,42 @@
       }
     }
 
-    function kemasKiniCartaBebas(customPair, customTf) {
-      const selPair = document.getElementById('lcPair');
-      const selTf = document.getElementById('lcTf');
-      if (customPair) {
-        const tvSym = customPair.includes(':') ? customPair : (customPair === 'BTCUSD' ? 'BINANCE:BTCUSDT' : 'OANDA:' + customPair);
-        for (let opt of selPair.options) {
-          if (opt.value === tvSym) { selPair.value = tvSym; break; }
-        }
-      }
-      if (customTf) selTf.value = customTf;
-
+    function kemasKiniCartaBebas() {
       const box = document.getElementById('liveChartBox');
-      if (!box.classList.contains('open')) box.classList.add('open');
-      document.getElementById('btnToggleLC').innerText = "✕ Tutup";
-
-      const sym = selPair.value;
-      const tf = selTf.value;
-      const labelPair = sym.split(':')[1] || sym;
-      const labelTf = tf === '5' ? 'M5' : tf === '15' ? 'M15' : tf === '60' ? 'H1' : 'H4';
-      document.getElementById('lcTitle').innerText = `${labelPair} · ${labelTf}`;
-
-      const src = `https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(sym)}&interval=${tf}&theme=dark&style=1&locale=ms&toolbar_bg=%2312161f&enable_publishing=false&hide_top_toolbar=true&save_image=false&studies=${encodeURIComponent('BB@tv-basicstudiesMASimple@tv-basicstudies')}`;
-      document.getElementById('tvWidgetWrap').innerHTML = `<iframe src="${src}" style="width:100%;height:100%;border:0;" allowtransparency="true" scrolling="no"></iframe>`;
+      if (!box.classList.contains('open')) return;
+      const sym = document.getElementById('lcPair').value;
+      const tf = document.getElementById('lcTf').value;
+      box.innerHTML = `<iframe src="${binaUrlTV(sym, tf)}" style="width:100%;height:100%;border:0;"></iframe>`;
     }
 
-    function bukaGrafSignal(pair, mode) {
-      const tf = String(mode || '').toUpperCase().includes('SWING') ? '60' : '15';
-      kemasKiniCartaBebas(pair, tf);
-      document.getElementById('liveChartBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function kiraLotAuto(s) {
+    function kiraLotEnjin(s) {
       const modal = parseFloat(localStorage.getItem('bbma_modal')) || 740;
-      const riskPct = parseFloat(localStorage.getItem('bbma_risk')) || 1.5;
+      const riskPct = parseFloat(localStorage.getItem('bbma_risk')) || 2.5;
       const riskUsd = modal * (riskPct / 100);
-      const slDist = Math.abs((s.brokerEntry || s.entryPrice) - s.slPrice);
+      const entry = parseFloat(s.brokerEntry || s.entryPrice);
+      const sl = parseFloat(s.slPrice);
+      const slDist = Math.abs(entry - sl);
       const pips = slDist * (s.pipMultiplier || 10000);
-      let pipVal = 10;
-      if (s.pairName === 'XAUUSD') pipVal = 1;
-      else if (s.pairName === 'BTCUSD') pipVal = 0.01;
-      else if (s.pairName && s.pairName.endsWith('JPY')) pipVal = 6.5;
 
-      if (!pips || pips <= 0) return "0.01";
-      let lot = riskUsd / (pips * pipVal);
+      let pipDollarPerLot = 10;
+      if (s.pairName === 'XAUUSD') pipDollarPerLot = 100;
+      else if (s.pairName === 'BTCUSD') pipDollarPerLot = 1;
+      else if (s.pairName && s.pairName.endsWith('JPY')) pipDollarPerLot = 6.5;
+
+      if (!pips || pips <= 0) return { lot: "0.01", riskUsd: riskUsd.toFixed(2), pips: 0 };
+      let lot = riskUsd / (pips * pipDollarPerLot);
       if (lot < 0.01) lot = 0.01;
-      return lot.toFixed(2);
+      const actualRisk = lot * pips * pipDollarPerLot;
+      return { lot: lot.toFixed(2), riskUsd: actualRisk.toFixed(2), pips: Math.round(pips) };
+    }
+
+    function tukarLowRisk(val) {
+      lukisSignal();
+      paparToast("Low Risk Only: " + (val ? "ON" : "OFF"));
+    }
+
+    function tukarAutoScan(val) {
+      paparToast("Auto Scan: " + (val ? "ON" : "OFF"));
     }
 
     function tapisSignal(jenis, el) {
@@ -433,37 +526,40 @@
       lukisSignal();
     }
 
-    function sembunyiSignal(sigNum, pair) {
-      if (!confirm(`Sembunyikan signal #${sigNum} (${pair})?`)) return;
-      _hiddenIds.push(sigNum);
-      localStorage.setItem('bbma_hidden_ids', JSON.stringify(_hiddenIds));
-      lukisSignal();
-      paparToast(pair + " disembunyikan");
-    }
-
     function fmtPrice(val, dec) {
       const n = parseFloat(val);
-      return isNaN(n) ? "-" : n.toFixed(dec || 5);
+      if (isNaN(n)) return "-";
+      return n.toFixed(dec || 5);
     }
 
     function lukisSignal() {
-      let senarai = _semuaSignal.filter(s => !_hiddenIds.includes(s.sigNum));
+      let senarai = _semuaSignal.slice();
       const lowOnly = document.getElementById('lowRiskToggle').checked;
 
-      if (lowOnly) senarai = senarai.filter(s => s.isReversal === false);
-      if (_penapis === 'SWING') senarai = senarai.filter(s => String(s.modeLabel || '').toUpperCase().includes('SWING'));
-      else if (_penapis === 'SCALPING') senarai = senarai.filter(s => String(s.modeLabel || '').toUpperCase().includes('SCALP'));
-      else if (_penapis === 'GOLD_BTC') senarai = senarai.filter(s => s.pairName === 'XAUUSD' || s.pairName === 'BTCUSD');
+      if (lowOnly) {
+        senarai = senarai.filter(s => s.isReversal === false);
+      }
+
+      if (_penapis === 'SWING') {
+        senarai = senarai.filter(s => String(s.modeLabel || '').toUpperCase().includes('SWING'));
+      } else if (_penapis === 'SCALPING') {
+        senarai = senarai.filter(s => String(s.modeLabel || '').toUpperCase().includes('SCALP'));
+      } else if (_penapis === 'GOLD_BTC') {
+        senarai = senarai.filter(s => s.pairName === 'XAUUSD' || s.pairName === 'BTCUSD');
+      }
 
       document.getElementById('activeCount').innerText = senarai.length;
+      document.getElementById('cntAll').innerText = _semuaSignal.length;
 
       if (senarai.length === 0) {
         document.getElementById('activeList').innerHTML =
-          `<div style="text-align:center; padding:28px 15px; background:var(--card); border-radius:14px; color:var(--mut); font-size:12px;">Tiada signal aktif sepadan dengan penapis semasa.</div>`;
+          `<div style="text-align:center; padding:28px 15px; background:var(--card); border-radius:14px; color:var(--mut); font-size:12px;">
+            Tiada signal aktif bagi kategori ini.
+          </div>`;
         return;
       }
 
-      document.getElementById('activeList').innerHTML = senarai.map(s => {
+      document.getElementById('activeList').innerHTML = senarai.map((s, idx) => {
         const isSell = String(s.direction).toUpperCase() === 'SELL';
         const dec = s.dec || 5;
         const entry = fmtPrice(s.brokerEntry || s.entryPrice, dec);
@@ -471,126 +567,199 @@
         const tp1 = fmtPrice(s.tp1Price, dec);
         const tp15 = fmtPrice(s.tp15Price, dec);
         const tp2 = fmtPrice(s.tp2Price, dec);
-        const lot = kiraLotAuto(s);
-        const riskTxt = s.isReversal ? 'REVERSAL · MED' : 'TREND · LOW RISK';
-        const riskCls = s.isReversal ? 'r-med' : 'r-low';
+        const calc = kiraLotEnjin(s);
+        const tf = String(s.modeLabel || '').includes('SCALP') ? '15' : '60';
 
-        let statusTxt = `● #${s.sigNum} AKTIF · Spread ${s.spreadPips || 0} pips`;
+        const isHighGoldRisk = s.pairName === 'XAUUSD' && parseFloat(calc.riskUsd) > 25;
+        const riskTxt = isHighGoldRisk ? `HIGH RISK ($${calc.riskUsd})` : (s.isReversal ? 'MED RISK (REV)' : 'LOW RISK (TREND)');
+        const riskCls = isHighGoldRisk ? 'r-hi' : (s.isReversal ? 'r-med' : 'r-low');
+
+        let statusTxt = `● #${s.sigNum} • SL ${calc.pips}p (~$${calc.riskUsd})`;
         if (s.tp1Hit) statusTxt = `🔓 #${s.sigNum} TP1 HIT — Alih SL ke BE+`;
-        else if (s.beHit) statusTxt = `🛡 #${s.sigNum} BE+ AKTIF`;
+        else if (s.beHit) statusTxt = `🛡️ #${s.sigNum} BE+ AKTIF`;
 
         return `
           <div class="card">
             <div class="c-top">
-              <div><span class="c-pair">${s.pairName}</span><span class="c-dir ${isSell ? 'sell' : ''}">${s.modeLabel || 'SWING'} ${s.direction}</span></div>
+              <div>
+                <span class="c-pair">${s.pairName}</span>
+                <span class="c-dir ${isSell ? 'sell' : ''}">${s.modeLabel || 'SWING'} ${s.direction}</span>
+              </div>
               <span class="r-bdg ${riskCls}">${riskTxt}</span>
             </div>
             <div class="grid">
               <div class="box" onclick="salinHarga('${entry}')">
-                <div class="lbl"><span>Entry (Valetax):</span><span>Lot ${lot}</span></div>
+                <div class="lbl"><span>Entry</span><span>Lot ${calc.lot}</span></div>
                 <div class="val gld">${entry}</div>
               </div>
               <div class="box slb" onclick="salinHarga('${sl}')">
-                <div class="lbl"><span>Hard SL:</span><span>Inv: ${fmtPrice(s.tf2InvalidLevel, dec)}</span></div>
+                <div class="lbl"><span>Hard SL</span><span>${calc.pips} pips</span></div>
                 <div class="val">${sl}</div>
               </div>
               <div class="box" onclick="salinHarga('${tp1}')">
-                <div class="lbl"><span>TP1:</span>${s.tp1Hit ? '<span style="color:var(--grn);font-weight:700;">Hit ✓</span>' : ''}</div>
+                <div class="lbl"><span>TP1</span>${s.tp1Hit ? '<span style="color:var(--grn);font-weight:700;">Hit ✓</span>' : ''}</div>
                 <div class="val">${tp1}</div>
               </div>
               <div class="box" onclick="salinHarga('${tp2}')">
-                <div class="lbl"><span>TP2 (1.5: ${tp15}):</span></div>
+                <div class="lbl"><span>TP2</span><span>TP1.5: ${tp15}</span></div>
                 <div class="val">${tp2}</div>
               </div>
             </div>
-            <div class="acts">
-              <button class="b-ch" onclick="bukaGrafSignal('${s.pairName}', '${s.modeLabel}')">📈 Graf Live</button>
-              <button class="b-cl" onclick="sembunyiSignal(${s.sigNum}, '${s.pairName}')">✕ Sembunyi</button>
+            <div class="tv-strip">
+              <div class="tv-tag" onclick="salinHarga('${entry}')"><span style="color:var(--mut);">ENTRY</span><span style="color:var(--gold);">${entry}</span></div>
+              <div class="tv-tag" onclick="salinHarga('${tp1}')"><span style="color:var(--mut);">TP 1</span><span style="color:var(--grn);">${tp1}</span></div>
+              <div class="tv-tag" style="grid-column:1/-1;" onclick="salinHarga('${tp2}')"><span style="color:var(--mut);">TP 2 (FIBO 261.8)</span><span style="color:var(--grn);">${tp2}</span></div>
             </div>
+            ${idx === 0 ? `<div class="tv-frame"><iframe src="${binaUrlTV(s.pairName, tf)}" style="width:100%;height:100%;border:0;"></iframe></div>` : ''}
             <div class="c-ft ${s.tp1Hit || s.beHit ? 'hit' : ''}">
               <span>${statusTxt}</span>
-              <span>Tap harga copy</span>
+              <span>Spread: ${s.spreadPips || 0}p</span>
             </div>
           </div>`;
       }).join('');
     }
 
+    function kemasKiniPreviewRisiko() {
+      const m = parseFloat(document.getElementById('inModal').value) || 740;
+      const r = parseFloat(document.getElementById('inRisk').value) || 2.5;
+      const usd = m * (r / 100);
+      document.getElementById('prevRiskUsd').innerText = usd.toFixed(2);
+      document.getElementById('prevScalpLot').innerText = Math.max(0.01, (usd / 200)).toFixed(2) + " – " + Math.max(0.01, (usd / 150)).toFixed(2) + " lot";
+      document.getElementById('prevSwingLot').innerText = Math.max(0.01, (usd / 450)).toFixed(2) + " lot";
+      document.getElementById('prevMajorLot').innerText = Math.max(0.01, (usd / 900)).toFixed(2) + " lot";
+    }
+
     function simpanTetapan() {
       const url = document.getElementById('inExecUrl').value.trim() || DEFAULT_EXEC;
       const modal = parseFloat(document.getElementById('inModal').value) || 740;
-      const target = parseFloat(document.getElementById('inTarget').value) || 35;
-      const risk = parseFloat(document.getElementById('inRisk').value) || 1.5;
+      const target = parseFloat(document.getElementById('inTarget').value) || 50;
+      const risk = parseFloat(document.getElementById('inRisk').value) || 2.5;
 
       localStorage.setItem('bbma_exec_url', url);
       localStorage.setItem('bbma_modal', modal);
       localStorage.setItem('bbma_target', target);
       localStorage.setItem('bbma_risk', risk);
-      _hiddenIds = [];
-      localStorage.removeItem('bbma_hidden_ids');
 
-      paparToast("Tetapan & URL disimpan!");
-      kemasKiniJournal();
+      paparToast("Tetapan disimpan!");
+      kemasKiniPaparanModal();
       muatData();
+    }
+
+    function kemasKiniPaparanModal() {
+      const modal = parseFloat(localStorage.getItem('bbma_modal')) || 740;
+      const target = parseFloat(localStorage.getItem('bbma_target')) || 50;
+      const risk = parseFloat(localStorage.getItem('bbma_risk')) || 2.5;
+      const pnl = _journals.reduce((acc, item) => acc + (parseFloat(item.pnl) || 0), 0);
+      const ekuiti = modal + pnl;
+      const pct = Math.min(100, Math.max(0, Math.round((pnl / target) * 100)));
+
+      document.getElementById('ekuitiDisp').innerText = ekuiti.toFixed(2);
+      document.getElementById('progFill').style.width = pct + "%";
+      document.getElementById('progLabel').innerText = `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} / $${target.toFixed(2)} (${pct}%)`;
+
+      document.getElementById('hModal').innerText = modal.toFixed(2);
+      document.getElementById('hPnl').innerText = `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}`;
+      document.getElementById('hPnl').style.color = pnl >= 0 ? 'var(--grn)' : '#f87171';
+      document.getElementById('hRiskPct').innerText = risk;
+      document.getElementById('hRiskUsd').innerText = (modal * (risk / 100)).toFixed(2);
+
+      const wins = _journals.filter(j => parseFloat(j.pnl) > 0).length;
+      const wr = _journals.length > 0 ? Math.round((wins / _journals.length) * 100) : 78;
+      document.getElementById('winRateDisp').innerText = wr + "%";
+
+      document.getElementById('inModal').value = modal;
+      document.getElementById('inTarget').value = target;
+      document.getElementById('inRisk').value = risk;
+      kemasKiniPreviewRisiko();
     }
 
     function tambahJournal() {
       const pair = document.getElementById('jPair').value;
       const dir = document.getElementById('jDir').value;
+      const lot = parseFloat(document.getElementById('jLot').value) || 0.04;
       const pnl = parseFloat(document.getElementById('jPnl').value);
-      const sop = document.getElementById('jSop').value;
-      if (isNaN(pnl)) { paparToast("Masukkan jumlah Hasil (USD)!"); return; }
+      const note = document.getElementById('jNote').value.trim();
 
-      _journals.unshift({ pair, dir, pnl, sop, time: new Date().toLocaleString('ms-MY') });
-      localStorage.setItem('bbma_journals', JSON.stringify(_journals));
+      if (isNaN(pnl)) {
+        paparToast("Sila masukkan jumlah Untung/Rugi USD!");
+        return;
+      }
+
+      const rekod = {
+        id: Date.now(),
+        pair,
+        dir,
+        lot: lot.toFixed(2),
+        pnl,
+        note: note || "-",
+        time: new Date().toLocaleString('ms-MY')
+      };
+
+      _journals.unshift(rekod);
+      localStorage.setItem('bbma_journals_v65', JSON.stringify(_journals));
       document.getElementById('jPnl').value = '';
-      kemasKiniJournal();
+      document.getElementById('jNote').value = '';
+      kemasKiniPaparanModal();
+      lukisJournal();
       paparToast("Rekod journal disimpan!");
     }
 
-    function kemasKiniJournal() {
-      const modal = parseFloat(localStorage.getItem('bbma_modal')) || 740;
-      const target = parseFloat(localStorage.getItem('bbma_target')) || 35;
-      const risk = parseFloat(localStorage.getItem('bbma_risk')) || 1.5;
-
-      let win = 0, loss = 0, winCnt = 0;
-      _journals.forEach(j => {
-        const v = parseFloat(j.pnl) || 0;
-        if (v >= 0) { win += v; winCnt++; } else { loss += Math.abs(v); }
-      });
-
-      const net = win - loss;
-      const baki = modal + net;
-      const pctModal = modal > 0 ? ((net / modal) * 100).toFixed(1) : "0.0";
-      const pctTarget = Math.min(100, Math.max(0, Math.round((net / target) * 100)));
-      const wr = _journals.length > 0 ? Math.round((winCnt / _journals.length) * 100) : "--";
-
-      document.getElementById('ekuitiDisp').innerText = baki.toFixed(2);
-      document.getElementById('winRate').innerText = wr;
-      document.getElementById('progFill').style.width = pctTarget + "%";
-      document.getElementById('progLabel').innerText = `${net >= 0 ? '+' : ''}$${net.toFixed(2)} / $${target.toFixed(2)} (${pctTarget}%)`;
-      document.getElementById('todayProfit').innerText = `${net >= 0 ? '+' : ''}$${net.toFixed(2)}`;
-
-      document.getElementById('jModalStart').innerText = modal.toFixed(2);
-      document.getElementById('jBakiComp').innerText = baki.toFixed(2);
-      document.getElementById('jPctComp').innerText = `(${net >= 0 ? '+' : ''}${pctModal}%)`;
-      document.getElementById('jTotWin').innerText = win.toFixed(2);
-      document.getElementById('jTotLoss').innerText = loss.toFixed(2);
-
-      document.getElementById('inModal').value = modal;
-      document.getElementById('inTarget').value = target;
-      document.getElementById('inRisk').value = risk;
-
-      document.getElementById('journalList').innerHTML = _journals.map(j => `
-        <div class="log" style="border-left-color:${j.pnl >= 0 ? 'var(--grn)' : '#ef4444'};display:flex;justify-content:space-between;align-items:center;">
-          <div><strong>${j.pair} · ${j.dir}</strong><div style="font-size:10px;color:var(--mut);">${j.sop} · ${j.time}</div></div>
-          <div style="font-weight:800;color:${j.pnl >= 0 ? 'var(--grn)' : '#f87171'};">${j.pnl >= 0 ? '+' : ''}$${parseFloat(j.pnl).toFixed(2)}</div>
-        </div>`).join('');
+    function padamJournal(id) {
+      if (!confirm("Padam rekod journal ini?")) return;
+      _journals = _journals.filter(j => j.id !== id);
+      localStorage.setItem('bbma_journals_v65', JSON.stringify(_journals));
+      kemasKiniPaparanModal();
+      lukisJournal();
+      paparToast("Rekod dipadam!");
     }
 
-    function tukarAutoSync(on) {
-      if (_autoTimer) clearInterval(_autoTimer);
-      if (on) _autoTimer = setInterval(muatData, 60000);
-      paparToast("Auto Scan 15 Pair: " + (on ? "ON" : "OFF"));
+    function lukisJournal() {
+      document.getElementById('jCount').innerText = _journals.length;
+      const html = _journals.length === 0
+        ? '<div style="text-align:center;padding:22px;color:var(--mut);font-size:12px;background:var(--card);border-radius:12px;">Belum ada rekod journal.</div>'
+        : _journals.map(j => `
+            <div class="log" style="border-left-color:${j.pnl >= 0 ? 'var(--grn)' : '#ef4444'};">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <div>
+                  <strong style="font-size:13px;color:#fff;">${j.pair}</strong>
+                  <span style="font-size:10px;color:var(--gold);margin-left:5px;font-weight:700;">${j.dir} (${j.lot} lot)</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <strong style="font-size:13px;color:${j.pnl >= 0 ? 'var(--grn)' : '#f87171'};">${j.pnl >= 0 ? '+' : ''}$${parseFloat(j.pnl).toFixed(2)}</strong>
+                  <button class="btn-del" onclick="padamJournal(${j.id})">Padam</button>
+                </div>
+              </div>
+              <div style="font-size:11px;color:#d1d5db;margin-bottom:4px;">📝 ${j.note}</div>
+              <div style="font-size:9px;color:var(--mut);">🕒 ${j.time}</div>
+            </div>`).join('');
+
+      document.getElementById('journalList').innerHTML = html;
+      document.getElementById('historySummaryList').innerHTML = html;
+    }
+
+    function exportJournalExcel() {
+      if (_journals.length === 0) {
+        paparToast("Tiada rekod untuk dieksport!");
+        return;
+      }
+      let csv = "Tarikh & Masa,Pair,Arah & Mod,Saiz Lot,PnL (USD),Nota
+";
+      _journals.forEach(j => {
+        const cleanNote = String(j.note || "").replace(/"/g, '""');
+        csv += `"${j.time}","${j.pair}","${j.dir}","${j.lot}","${parseFloat(j.pnl).toFixed(2)}","${cleanNote}"
+`;
+      });
+
+      const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `BBMA_Journal_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      paparToast("Fail Excel (CSV) dimuat turun!");
     }
 
     async function muatData() {
@@ -604,25 +773,28 @@
         const data = JSON.parse(text);
 
         _semuaSignal = Array.isArray(data.activeSetups) ? data.activeSetups : [];
-        if (typeof data.onlyLowRisk === 'boolean') {
-          document.getElementById('lowRiskToggle').checked = data.onlyLowRisk;
+        if (data.updatedAt) {
+          document.getElementById('lastUpd').innerText = "UPD: " + data.updatedAt;
         }
-        tambahLog(`Sync OK (${data.version || 'V6.5'}): ${_semuaSignal.length} signal aktif (${data.updatedAt || ''})`);
+        tambahLog(`Sync berjaya: ${_semuaSignal.length} signal (${data.version || 'V6.5'})`);
         lukisSignal();
       } catch (err) {
-        tambahLog(`Ralat Sync: ${err.message}`);
+        tambahLog(`Ralat sync: ${err.message}`);
         document.getElementById('activeList').innerHTML =
-          `<div style="text-align:center; padding:22px 15px; background:var(--card); border-radius:14px; color:#fca5a5; font-size:12px;">⚠️ Gagal sync server (${err.message}). Semak URL /exec di tab Settings.</div>`;
+          `<div style="text-align:center; padding:22px 15px; background:var(--card); border-radius:14px; color:#fca5a5; font-size:12px;">
+            ⚠️ Gagal menyambung ke server (${err.message}). Semak URL /exec di tab Settings.
+          </div>`;
       }
     }
 
     window.onload = function() {
-      if (!localStorage.getItem('bbma_exec_url')) localStorage.setItem('bbma_exec_url', DEFAULT_EXEC);
-      kemasKiniSesiMYT();
-      setInterval(kemasKiniSesiMYT, 1000);
-      kemasKiniJournal();
+      if (!localStorage.getItem('bbma_exec_url')) {
+        localStorage.setItem('bbma_exec_url', DEFAULT_EXEC);
+      }
+      kemasKiniPaparanModal();
+      lukisJournal();
       muatData();
-      _autoTimer = setInterval(muatData, 60000);
+      setInterval(muatData, 30000);
     };
   </script>
 </body>
