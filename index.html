@@ -108,16 +108,15 @@
     /* Panes & Forms */
     .pane { display:none; }
     .pane.active { display:block; }
-    .grp { background:var(--card); border:1px solid var(--bdr); border-radius:14px; padding:14px; margin-bottom:13px; }
+    .grp { background:var(--card); border:1px solid var(--bdr); border-radius:14px; padding:14px; margin-bottom:13px; overflow-x:auto; }
     .inp { width:100%; background:var(--box); border:1px solid var(--bdr); color:#fff; padding:10px; border-radius:8px; font-size:13px; margin:5px 0 11px; }
     .btn-sv { width:100%; background:var(--gold); color:#0d1015; font-weight:800; border:none; padding:11px; border-radius:9px; font-size:13px; cursor:pointer; }
     .btn-ex { width:100%; background:var(--grndim); color:var(--grn); font-weight:800; border:1px solid rgba(16,185,129,.4); padding:10px; border-radius:9px; font-size:12px; margin-top:8px; cursor:pointer; }
     .btn-del { background:rgba(239,68,68,.15); border:1px solid rgba(239,68,68,.4); color:#fca5a5; padding:4px 8px; border-radius:6px; font-size:10px; font-weight:700; cursor:pointer; }
     .log { background:var(--card); border-left:3px solid var(--gold); padding:10px 12px; border-radius:8px; margin-bottom:8px; font-size:11px; word-break:break-word; }
-    .tbl { width:100%; border-collapse:collapse; font-size:11px; margin-top:6px; }
-    .tbl th, .tbl td { border:1px solid var(--bdr); padding:7px 6px; text-align:left; }
-    .tbl th { background:#11151d; color:var(--gold); font-weight:700; }
-    .tbl tr.active-row { background:var(--gdim); font-weight:800; }
+    .tbl { width:100%; border-collapse:collapse; font-size:10.5px; margin-top:4px; }
+    .tbl th, .tbl td { border:1px solid var(--bdr); padding:7px 5px; text-align:left; vertical-align:top; }
+    .tbl th { background:#11151d; color:var(--gold); font-weight:800; }
 
     /* Bar Navigasi Bawah Asal */
     .nav { position:fixed; bottom:18px; left:10px; right:10px; background:#131720; border:1px solid var(--bdr); border-radius:15px; display:flex; padding:9px 0; z-index:99; box-shadow:0 8px 24px rgba(0,0,0,.6); }
@@ -189,7 +188,7 @@
         <div class="eq-top">
           <div>
             <div class="eq-lbl">BAKI EKUITI SEMASA</div>
-            <div class="eq-val">$<span id="ekuitiDisp">740.00</span></div>
+            <div class="eq-val">$<span id="ekuitiDisp">550.00</span></div>
           </div>
           <div class="wr-bdg">🏆 Win Rate <span id="winRateDisp">78%</span></div>
         </div>
@@ -230,7 +229,7 @@
         <div class="pill" onclick="tapisSignal('GOLD_BTC', this)">GOLD & BTC</div>
       </div>
 
-      <div class="sec"><span>SIGNAL AKTIF</span><span id="riskHeaderNote">RISIKO 2.5% ($18.50)</span></div>
+      <div class="sec"><span>SIGNAL AKTIF</span><span id="riskHeaderNote">MODAL $550 · TARGET $50/HARI</span></div>
       <div id="activeList"><div style="text-align:center; padding:25px; color:var(--mut); font-size:12px;">Menarik signal dari server...</div></div>
     </div>
 
@@ -242,31 +241,38 @@
       </div>
     </div>
 
-    <!-- TAB 3: SETTINGS (JADUAL LIVE MENGIKUT MODAL & RISIKO) -->
+    <!-- TAB 3: SETTINGS (JADUAL LOT TERBAIK MENGIKUT PAIR DINAMIK) -->
     <div id="tab-settings" class="pane">
-      <div class="sec"><span>SAMBUNGAN SERVER & TETAPAN RISIKO</span></div>
+      <div class="sec"><span>SAMBUNGAN SERVER & TETAPAN MODAL</span></div>
       <div class="grp">
         <label style="font-size:11px; color:var(--mut);">URL Web App Apps Script (/exec)</label>
         <input type="text" id="inExecUrl" class="inp">
         <label style="font-size:11px; color:var(--mut);">Modal Akaun Semasa (USD)</label>
-        <input type="number" id="inModal" class="inp" value="740" oninput="kemasKiniLangsung()">
+        <input type="number" id="inModal" class="inp" value="550" oninput="kemasKiniLangsung()">
         <label style="font-size:11px; color:var(--mut);">Sasaran Untung Harian (USD)</label>
         <input type="number" id="inTarget" class="inp" value="50" oninput="kemasKiniLangsung()">
         <label style="font-size:11px; color:var(--mut);">Risiko Per Entry (%)</label>
-        <input type="number" step="0.1" id="inRisk" class="inp" value="2.5" oninput="kemasKiniLangsung()">
+        <input type="number" step="0.1" id="inRisk" class="inp" value="3.3" oninput="kemasKiniLangsung()">
 
         <div id="pelanBox" style="background:#11151d; border:1px solid rgba(240,185,11,.35); border-radius:9px; padding:10px; margin-bottom:11px; font-size:11px; color:var(--txt);">
-          Had Risiko: <strong style="color:var(--gold);">$18.50</strong> · Swing: <strong>0.04 lot</strong> · Scalp: <strong>0.09 lot</strong> · BTC/Gold: <strong>0.01 lot</strong>
+          Gold: <strong style="color:var(--gold);">0.04 lot</strong> · GBP/AUD: <strong style="color:var(--gold);">0.08 lot</strong> · Cross: <strong style="color:var(--gold);">0.10 lot</strong> · BTC: <strong style="color:var(--gold);">0.01 lot</strong>
         </div>
 
         <button type="button" class="btn-sv" onclick="simpanTetapan()">SIMPAN & SAMBUNG SERVER</button>
       </div>
 
-      <div class="sec"><span>PANDUAN LOT & RISIKO (<span id="tblRiskTitle">2.5%</span>) MENGIKUT MODAL</span></div>
+      <div class="sec"><span>1. JADUAL SAIZ LOT TERBAIK MENGIKUT PAIR (MODAL $<span id="tblModalTitle">550</span> USD)</span></div>
       <div class="grp">
         <table class="tbl">
           <thead>
-            <tr><th>Modal</th><th>Risiko (<span id="thRiskPct">2.5%</span>)</th><th>Scalp (15-20p)</th><th>Swing (40-50p)</th><th>BTC / Gold</th></tr>
+            <tr>
+              <th>Kategori Pair</th>
+              <th>Saiz Lot Terbaik</th>
+              <th>Nilai Per 1 Pip</th>
+              <th>Untung TP1 (+35 Pips)</th>
+              <th>Rugi Purata SL (-45 Pips)</th>
+              <th>% Risiko Modal</th>
+            </tr>
           </thead>
           <tbody id="pelanTbody"></tbody>
         </table>
@@ -286,10 +292,11 @@
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div>
             <label style="font-size:10px; color:var(--mut);">Pilih Pair</label>
-            <select id="jPair" class="inp">
+            <select id="jPair" class="inp" onchange="autoSetJournalLot()">
               <option value="EURJPY">EURJPY</option>
               <option value="GBPJPY">GBPJPY</option>
               <option value="USDJPY">USDJPY</option>
+              <option value="CADJPY">CADJPY</option>
               <option value="AUDUSD">AUDUSD</option>
               <option value="EURUSD">EURUSD</option>
               <option value="GBPUSD">GBPUSD</option>
@@ -319,11 +326,11 @@
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div>
             <label style="font-size:10px; color:var(--mut);">Saiz Lot</label>
-            <input type="number" step="0.01" id="jLot" class="inp" value="0.04">
+            <input type="number" step="0.01" id="jLot" class="inp" value="0.10">
           </div>
           <div>
-            <label style="font-size:10px; color:var(--mut);">PnL USD (cth: 18.50 / -12)</label>
-            <input type="number" step="0.01" id="jPnl" class="inp" placeholder="18.50">
+            <label style="font-size:10px; color:var(--mut);">PnL USD (cth: 23.45 / -18)</label>
+            <input type="number" step="0.01" id="jPnl" class="inp" placeholder="23.45">
           </div>
         </div>
         <label style="font-size:10px; color:var(--mut);">Nota Dagangan (Tulis catatan anda)</label>
@@ -359,19 +366,43 @@
     function getModalSemasa() {
       const el = document.getElementById('inModal');
       const v = el ? parseFloat(el.value) : NaN;
-      return (!isNaN(v) && v > 0) ? v : (parseFloat(localStorage.getItem('bbma_modal')) || 740);
+      return (!isNaN(v) && v > 0) ? v : (parseFloat(localStorage.getItem('bbma_modal')) || 550);
     }
 
     function getRiskSemasa() {
       const el = document.getElementById('inRisk');
       const v = el ? parseFloat(el.value) : NaN;
-      return (!isNaN(v) && v > 0) ? v : (parseFloat(localStorage.getItem('bbma_risk')) || 2.5);
+      return (!isNaN(v) && v > 0) ? v : (parseFloat(localStorage.getItem('bbma_risk')) || 3.3);
     }
 
     function getTargetSemasa() {
       const el = document.getElementById('inTarget');
       const v = el ? parseFloat(el.value) : NaN;
       return (!isNaN(v) && v > 0) ? v : (parseFloat(localStorage.getItem('bbma_target')) || 50);
+    }
+
+    /* Nisbah Lot Mengikut Jadual Pair Terbaik (Asas Modal $550) */
+    function kiraLotPairTerbaik(pairName, modalAktif) {
+      const m = modalAktif || getModalSemasa();
+      const nisbah = m / 550;
+      const p = String(pairName || '').toUpperCase();
+
+      if (p.includes('XAU') || p.includes('GOLD')) {
+        return Math.max(0.01, Math.round(0.04 * nisbah * 100) / 100).toFixed(2);
+      }
+      if (p.includes('BTC')) {
+        return Math.max(0.01, Math.round(0.01 * nisbah * 100) / 100).toFixed(2);
+      }
+      if (p === 'GBPUSD' || p === 'AUDUSD' || p === 'EURUSD' || p === 'NZDUSD') {
+        return Math.max(0.01, Math.round(0.08 * nisbah * 100) / 100).toFixed(2);
+      }
+      /* Pair Cross: EURJPY, USDJPY, CADJPY, GBPAUD, EURAUD, USDCAD, dll. */
+      return Math.max(0.01, Math.round(0.10 * nisbah * 100) / 100).toFixed(2);
+    }
+
+    function autoSetJournalLot() {
+      const pair = document.getElementById('jPair').value;
+      document.getElementById('jLot').value = kiraLotPairTerbaik(pair, getModalSemasa());
     }
 
     function tambahLog(msg) {
@@ -391,7 +422,7 @@
       document.querySelectorAll('.n-it').forEach(n => n.classList.remove('active'));
       document.getElementById('tab-' + nama).classList.add('active');
       el.classList.add('active');
-      if (nama === 'journal') lukisJournal();
+      if (nama === 'journal') { autoSetJournalLot(); lukisJournal(); }
       if (nama === 'settings') kemasKiniLangsung();
       if (nama === 'history') lukisHistory();
       if (nama === 'signals') lukisSignal();
@@ -411,7 +442,6 @@
       paparToast("Disalin: " + teks);
     }
 
-    /* Buka / Tutup Kalendar Ekonomi Forex (TradingView Economic Calendar Widget) */
     function togolNews() {
       const box = document.getElementById('newsDropBox');
       const btn = document.getElementById('btnNewsToggle');
@@ -479,79 +509,79 @@
       }
     }
 
-    function kiraLotAuto(s) {
-      const modal = getModalSemasa();
-      const riskPct = getRiskSemasa();
-      const riskUsd = modal * (riskPct / 100);
-      const slDist = Math.abs((s.brokerEntry || s.entryPrice) - s.slPrice);
-      const pips = slDist * (s.pipMultiplier || 10000);
-      let pipVal = 10;
-      if (s.pairName === 'XAUUSD') pipVal = 1;
-      else if (s.pairName === 'BTCUSD') pipVal = 0.01;
-      else if (s.pairName && s.pairName.endsWith('JPY')) pipVal = 6.5;
+    function binaJadualPairTerbaik(modalAktif) {
+      document.getElementById('tblModalTitle').innerText = modalAktif;
+      const nisbah = modalAktif / 550;
 
-      if (!pips || pips <= 0) return "0.01";
-      let lot = riskUsd / (pips * pipVal);
-      if (lot < 0.01) lot = 0.01;
-      return lot.toFixed(2);
-    }
+      const lotGold = Math.max(0.01, Math.round(0.04 * nisbah * 100) / 100);
+      const valGold = lotGold * 10;
+      const tpGold = valGold * 35;
+      const slGold = valGold * 45;
+      const pctGold = ((slGold / modalAktif) * 100).toFixed(1);
 
-    function binaJadualDinamik(modalAktif, riskPct) {
-      document.getElementById('tblRiskTitle').innerText = riskPct + '%';
-      document.getElementById('thRiskPct').innerText = riskPct + '%';
+      const lotMaj = Math.max(0.01, Math.round(0.08 * nisbah * 100) / 100);
+      const valMaj = lotMaj * 10;
+      const tpMaj = valMaj * 35;
+      const slMaj = valMaj * 45;
+      const pctMaj = ((slMaj / modalAktif) * 100).toFixed(1);
 
-      const senaraiModal = [100, 300, 500, 740, 1000, 1500, 2000, 3000, 5000];
-      if (!senaraiModal.includes(Math.round(modalAktif))) {
-        senaraiModal.push(Math.round(modalAktif));
-        senaraiModal.sort((a, b) => a - b);
-      }
+      const lotCross = Math.max(0.01, Math.round(0.10 * nisbah * 100) / 100);
+      const valCross = lotCross * 6.7;
+      const tpCross = valCross * 35;
+      const slCross = valCross * 45;
+      const pctCross = ((slCross / modalAktif) * 100).toFixed(1);
 
-      const tbody = document.getElementById('pelanTbody');
-      tbody.innerHTML = senaraiModal.map(m => {
-        const usd = m * (riskPct / 100);
-        const scalpMin = Math.max(0.01, usd / (20 * 10)).toFixed(2);
-        const scalpMax = Math.max(0.01, usd / (15 * 10)).toFixed(2);
-        const swingMin = Math.max(0.01, usd / (50 * 10)).toFixed(2);
-        const swingMax = Math.max(0.01, usd / (40 * 10)).toFixed(2);
+      const lotBtc = Math.max(0.01, Math.round(0.01 * nisbah * 100) / 100);
+      const valBtc = lotBtc * 1;
+      const tpBtc = valBtc * 1500;
+      const slBtc = valBtc * 1500;
+      const pctBtc = ((slBtc / modalAktif) * 100).toFixed(1);
 
-        const scalpTxt = usd < 2 ? 'Elak' : (scalpMin === scalpMax ? `${scalpMin} lot` : `${scalpMin}–${scalpMax}`);
-        const swingTxt = usd < 4 ? 'Elak' : (swingMin === swingMax ? `${swingMin} lot` : `${swingMin}–${swingMax}`);
+      document.getElementById('pelanBox').innerHTML =
+        `Gold: <strong style="color:var(--gold);">${lotGold.toFixed(2)} lot</strong> · GBP/AUD: <strong style="color:var(--gold);">${lotMaj.toFixed(2)} lot</strong> · Cross: <strong style="color:var(--gold);">${lotCross.toFixed(2)} lot</strong> · BTC: <strong style="color:var(--gold);">${lotBtc.toFixed(2)} lot</strong>`;
 
-        let btcGoldTxt = 'Elak';
-        if (usd >= 15) {
-          const btcLot = Math.max(0.01, Math.floor((usd / 1500) * 100) / 100).toFixed(2);
-          const goldLot = usd >= 35 ? Math.max(0.01, Math.floor((usd / 35) * 100) / 100).toFixed(2) : '0.01';
-          btcGoldTxt = btcLot === goldLot ? `${btcLot} lot` : `${btcLot} / ${goldLot}`;
-        } else if (usd >= 10) {
-          btcGoldTxt = '0.01 (SL ketat)';
-        }
-
-        const isCurrent = Math.abs(m - modalAktif) < 1;
-        return `<tr class="${isCurrent ? 'active-row' : ''}">
-          <td>$${m.toLocaleString()}</td>
-          <td style="color:var(--gold);">$${usd.toFixed(2)}</td>
-          <td>${scalpTxt}</td>
-          <td>${swingTxt}</td>
-          <td>${btcGoldTxt}</td>
-        </tr>`;
-      }).join('');
+      document.getElementById('pelanTbody').innerHTML = `
+        <tr>
+          <td><strong>XAUUSD (GOLD)</strong></td>
+          <td style="color:var(--gold);font-weight:800;">${lotGold.toFixed(2)} lot</td>
+          <td>$${valGold.toFixed(2)} / pip</td>
+          <td style="color:var(--grn);">+$${tpGold.toFixed(2)}</td>
+          <td style="color:#fca5a5;">-$${slGold.toFixed(2)}</td>
+          <td><strong style="color:var(--grn);">${pctGold}%</strong> (Sangat Selamat)</td>
+        </tr>
+        <tr>
+          <td><strong>GBPUSD & AUDUSD</strong></td>
+          <td style="color:var(--gold);font-weight:800;">${lotMaj.toFixed(2)} lot</td>
+          <td>$${valMaj.toFixed(2)} / pip</td>
+          <td style="color:var(--grn);">+$${tpMaj.toFixed(2)}</td>
+          <td style="color:#fca5a5;">-$${slMaj.toFixed(2)}</td>
+          <td>${pctMaj}%</td>
+        </tr>
+        <tr>
+          <td><strong>Pair Cross</strong><br><span style="font-size:9px;color:var(--mut);">(EURJPY, USDJPY, CADJPY, GBPAUD, EURAUD, USDCAD)</span></td>
+          <td style="color:var(--gold);font-weight:800;">${lotCross.toFixed(2)} lot</td>
+          <td>~$${valCross.toFixed(2)} / pip</td>
+          <td style="color:var(--grn);">+$${tpCross.toFixed(2)}</td>
+          <td style="color:#fca5a5;">-$${slCross.toFixed(2)}</td>
+          <td>${pctCross}%</td>
+        </tr>
+        <tr>
+          <td><strong>BTCUSD</strong></td>
+          <td style="color:var(--gold);font-weight:800;">${lotBtc.toFixed(2)} lot</td>
+          <td>$${valBtc.toFixed(2)} / point</td>
+          <td style="color:var(--grn);">+$${tpBtc.toFixed(2)} (+1500 pts)</td>
+          <td style="color:#fca5a5;">-$${slBtc.toFixed(2)} (-1500 pts)</td>
+          <td>${pctBtc}%</td>
+        </tr>
+      `;
     }
 
     function kemasKiniLangsung() {
       const modal = getModalSemasa();
-      const risk = getRiskSemasa();
       const target = getTargetSemasa();
-      const usd = modal * (risk / 100);
 
-      const lotSwing = Math.max(0.01, usd / (45 * 10)).toFixed(2);
-      const lotScalp = Math.max(0.01, usd / (20 * 10)).toFixed(2);
-      const lotBtc = usd >= 15 ? Math.max(0.01, Math.floor((usd / 1500) * 100) / 100).toFixed(2) : '0.01';
-
-      document.getElementById('pelanBox').innerHTML =
-        `Had Risiko: <strong style="color:var(--gold);">$${usd.toFixed(2)}</strong> · Swing: <strong>${lotSwing} lot</strong> · Scalp: <strong>${lotScalp} lot</strong> · BTC/Gold: <strong>${lotBtc} lot</strong>`;
-
-      document.getElementById('riskHeaderNote').innerText = `RISIKO ${risk}% ($${usd.toFixed(2)})`;
-      document.getElementById('jLot').value = lotSwing;
+      document.getElementById('riskHeaderNote').innerText = `MODAL $${modal} · TARGET $${target}/HARI`;
+      autoSetJournalLot();
 
       const pnl = _journals.reduce((acc, item) => acc + (parseFloat(item.pnl) || 0), 0);
       const ekuiti = modal + pnl;
@@ -560,7 +590,7 @@
       document.getElementById('progFill').style.width = pct + "%";
       document.getElementById('progLabel').innerText = `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} / $${target.toFixed(2)} (${pct}%)`;
 
-      binaJadualDinamik(modal, risk);
+      binaJadualPairTerbaik(modal);
       lukisSignal();
     }
 
@@ -592,6 +622,7 @@
       const hiddenNums = _hiddenList.map(h => h.sigNum);
       let senarai = _semuaSignal.filter(s => !hiddenNums.includes(s.sigNum));
       const lowOnly = document.getElementById('lowRiskToggle').checked;
+      const modalSemasa = getModalSemasa();
 
       if (lowOnly) {
         senarai = senarai.filter(s => s.isReversal === false);
@@ -622,7 +653,7 @@
         const tp1 = fmtPrice(s.tp1Price, dec);
         const tp15 = fmtPrice(s.tp15Price, dec);
         const tp2 = fmtPrice(s.tp2Price, dec);
-        const lot = kiraLotAuto(s);
+        const lot = kiraLotPairTerbaik(s.pairName, modalSemasa);
         const riskTxt = s.isReversal ? 'MED RISK (REV)' : 'LOW RISK (TREND)';
         const riskCls = s.isReversal ? 'r-med' : 'r-low';
 
@@ -719,7 +750,7 @@
     function tambahJournal() {
       const pair = document.getElementById('jPair').value;
       const mode = document.getElementById('jMode').value;
-      const lot = parseFloat(document.getElementById('jLot').value) || 0.04;
+      const lot = parseFloat(document.getElementById('jLot').value) || 0.08;
       const pnl = parseFloat(document.getElementById('jPnl').value);
       const note = document.getElementById('jNote').value.trim();
 
@@ -761,7 +792,7 @@
       let csv = "Tarikh,Pair,Mod_Arah,Lot,PnL_USD,Nota\n";
       _journals.forEach(j => {
         const cleanNote = String(j.note || "").replace(/"/g, '""').replace(/\n/g, " ");
-        csv += `"${j.time}","${j.pair}","${j.mode || '-'}",${j.lot || '0.04'},${parseFloat(j.pnl).toFixed(2)},"${cleanNote}"\n`;
+        csv += `"${j.time}","${j.pair}","${j.mode || '-'}",${j.lot || '0.08'},${parseFloat(j.pnl).toFixed(2)},"${cleanNote}"\n`;
       });
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -783,7 +814,7 @@
       document.getElementById('journalList').innerHTML = _journals.map((j, idx) => `
         <div class="log" style="border-left-color:${j.pnl >= 0 ? 'var(--grn)' : '#ef4444'};">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div><strong>${j.pair}</strong> <span style="font-size:10px;color:var(--gold);">${j.mode || ''} · ${j.lot || '0.04'} lot</span></div>
+            <div><strong>${j.pair}</strong> <span style="font-size:10px;color:var(--gold);">${j.mode || ''} · ${j.lot || '0.08'} lot</span></div>
             <div style="display:flex;align-items:center;gap:8px;">
               <strong style="color:${j.pnl >= 0 ? 'var(--grn)' : '#f87171'};">${j.pnl >= 0 ? '+' : ''}$${parseFloat(j.pnl).toFixed(2)}</strong>
               <button type="button" class="btn-del" onclick="padamJournal(${idx})">Padam</button>
@@ -827,9 +858,9 @@
 
     window.onload = function() {
       if (!localStorage.getItem('bbma_exec_url')) localStorage.setItem('bbma_exec_url', DEFAULT_EXEC);
-      if (!localStorage.getItem('bbma_modal')) localStorage.setItem('bbma_modal', '740');
+      if (!localStorage.getItem('bbma_modal')) localStorage.setItem('bbma_modal', '550');
       if (!localStorage.getItem('bbma_target')) localStorage.setItem('bbma_target', '50');
-      if (!localStorage.getItem('bbma_risk')) localStorage.setItem('bbma_risk', '2.5');
+      if (!localStorage.getItem('bbma_risk')) localStorage.setItem('bbma_risk', '3.3');
 
       document.getElementById('inModal').value = localStorage.getItem('bbma_modal');
       document.getElementById('inTarget').value = localStorage.getItem('bbma_target');
